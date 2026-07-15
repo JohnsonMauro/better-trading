@@ -1,0 +1,55 @@
+/* Styles for the item-result enhancer decorations injected into the trade
+ * site's own DOM (light DOM, not shadow — they live inside the site's rows).
+ * Ported from the legacy globals/_equivalent-pricings.scss and
+ * globals/_maximum-sockets.scss. */
+
+.bt-equivalent-pricings-equals {
+  margin: 0 5px;
+}
+
+.results:not(.compact) .bt-equivalent-pricings {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.results:not(.compact) .bt-equivalent-pricings.bt-equivalent-pricings-equivalent,
+.results:not(.compact) .bt-equivalent-pricings.bt-equivalent-pricings-chaos-fraction {
+  padding-top: 0 !important;
+}
+
+.results.compact .resultset:not(.exchange) .price .currency-text::after {
+  display: none !important;
+}
+
+.results.compact .resultset:not(.exchange) .price > span {
+  margin-bottom: 5px;
+  float: unset !important; /* force the pricings onto their own line */
+}
+
+.results.compact .resultset:not(.exchange) .row .right {
+  margin-top: 0 !important;
+}
+
+.bt-maximum-sockets {
+  min-height: 15px;
+  padding: 1px 4px;
+  border: 1px solid #333;
+  background-color: #000;
+  text-align: center;
+  font-size: 85%;
+  font-weight: bold;
+  color: #aaa;
+}
+
+/* highlight-stat-filters */
+.bt-highlight-stat-filters {
+  background-color: rgba(138, 86, 9, 0.25);
+}
+
+/* regroup-similars */
+div.row[bt-regroup-state='hidden'] {
+  display: none !important;
+}
+
+div.row[bt-regroup-state='visible'] {
+  background: rgba(16, 16, 16, 0.8) !important;
+}

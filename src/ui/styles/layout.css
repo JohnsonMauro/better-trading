@@ -1,0 +1,58 @@
+/* Page-level (light DOM) layout for the injected panel. The panel *content*
+ * lives in a shadow root, but the container/toggle positioning and the trade
+ * app's width shift must style page elements, so they live here and ship in
+ * content-script.css. Ported from the legacy globals/_base.scss +
+ * _top-button.scss. Width matches EXTENSION_WIDTH (400px) in tokens.ts. */
+
+body.bt-body {
+  overflow-y: scroll;
+}
+
+body.bt-body #app {
+  width: calc(100% - 400px);
+  margin: 0;
+  transition: width 0.2s ease;
+}
+
+body.bt-body.bt-is-collapsed #app {
+  width: 100%;
+}
+
+#better-trading-container {
+  position: fixed;
+  z-index: 1000;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  overflow-y: auto;
+  background-color: rgba(10, 10, 10, 0.95);
+  transition: right 0.2s ease;
+}
+
+body.bt-is-collapsed #better-trading-container {
+  right: -400px;
+}
+
+#better-trading-toggle {
+  position: fixed;
+  z-index: 1001;
+  top: 8px;
+  right: 420px;
+  padding: 6px 10px;
+  border: 1px solid #373737;
+  border-radius: 3px;
+  background-color: rgba(10, 10, 10, 0.95);
+  color: #fff8e1;
+  font:
+    13px Verdana,
+    Arial,
+    Helvetica,
+    sans-serif;
+  cursor: pointer;
+  transition: right 0.2s ease;
+}
+
+body.bt-is-collapsed #better-trading-toggle {
+  right: 20px;
+}

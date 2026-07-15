@@ -90,16 +90,20 @@ const CATALOG = [
   {id: 'poe2-wisdom', version: '2', kind: 'currency', class: null},
 ] as const satisfies readonly FolderIconInfo[];
 
-export type FolderIcon = (typeof CATALOG)[number]['id'];
+// A catalog entry with its `id` kept as the exact literal (not widened to
+// `string`), so consumers get the `FolderIcon` union for free.
+export type FolderIconEntry = (typeof CATALOG)[number];
+
+export type FolderIcon = FolderIconEntry['id'];
 
 const ICON_IDS: ReadonlySet<string> = new Set(CATALOG.map((icon) => icon.id));
 
-export const FOLDER_ICONS: readonly FolderIconInfo[] = CATALOG;
+export const FOLDER_ICONS: readonly FolderIconEntry[] = CATALOG;
 
 export function isFolderIcon(value: string): value is FolderIcon {
   return ICON_IDS.has(value);
 }
 
-export function folderIconsForVersion(version: TradeSiteVersion): readonly FolderIconInfo[] {
+export function folderIconsForVersion(version: TradeSiteVersion): readonly FolderIconEntry[] {
   return CATALOG.filter((icon) => icon.version === version);
 }

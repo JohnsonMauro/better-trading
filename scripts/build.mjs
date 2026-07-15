@@ -15,7 +15,12 @@ const TARGETS = ['chrome', 'firefox'];
 const WATCH = process.argv.includes('--watch');
 
 const {buildManifest} = await import('./manifest.mjs');
+const {writeChangelogModule} = await import('./changelog.mjs');
 const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
+
+// Regenerate the changelog data module so the bundle always ships the newest
+// changelog without a markdown renderer at runtime.
+await writeChangelogModule();
 
 const ENTRIES = {
   'content-script': join(ROOT, 'src/content-script/main.ts'),
@@ -43,6 +48,15 @@ async function writeStaticAssets(target, outdir) {
   const extensionDir = join(ROOT, 'extension');
   for (const file of await readdir(extensionDir)) {
     if (file.endsWith('.png')) await copyFile(join(extensionDir, file), join(outdir, file));
+  }
+
+  // Folder icons are referenced from the content script via runtime.getURL and
+  // declared as web-accessible resources in the manifest.
+  const iconsSrc = join(ROOT, 'public/assets/images/bookmark-folder');
+  const iconsDest = join(outdir, 'images/bookmark-folder');
+  await mkdir(iconsDest, {recursive: true});
+  for (const file of await readdir(iconsSrc)) {
+    if (file.endsWith('.png')) await copyFile(join(iconsSrc, file), join(iconsDest, file));
   }
 }
 

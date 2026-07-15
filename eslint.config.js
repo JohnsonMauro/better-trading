@@ -37,6 +37,8 @@ export default tseslint.config(
       'node_modules/**',
       'eslint.config.js',
       'vitest.config.ts',
+      // build-time generated sources
+      'src/**/*.generated.ts',
       // legacy Ember app — reference for the port, removed at cutover (roadmap Fase 5)
       'app/**',
     ],

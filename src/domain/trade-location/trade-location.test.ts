@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {parseTradeLocation} from './trade-location';
+import {parseTradeLocation, buildTradeUrl} from './trade-location';
 
 describe('parseTradeLocation', () => {
   it('parses a poe1 search url with a slug', () => {
@@ -36,5 +36,24 @@ describe('parseTradeLocation', () => {
 
   it('returns null for malformed input', () => {
     expect(parseTradeLocation('not-a-url')).toBeNull();
+  });
+});
+
+describe('buildTradeUrl', () => {
+  it('builds a poe1 search url', () => {
+    expect(buildTradeUrl({version: '1', type: 'search', slug: 'abc'}, 'Standard')).toBe(
+      'https://www.pathofexile.com/trade/search/Standard/abc',
+    );
+  });
+
+  it('builds a poe2 url and encodes the league', () => {
+    expect(buildTradeUrl({version: '2', type: 'exchange', slug: 'xyz'}, 'Settlers HC')).toBe(
+      'https://www.pathofexile.com/trade2/exchange/Settlers%20HC/xyz',
+    );
+  });
+
+  it('round-trips with parseTradeLocation', () => {
+    const url = buildTradeUrl({version: '1', type: 'search', slug: 'abc'}, 'Standard');
+    expect(parseTradeLocation(url)).toEqual({game: 'poe1', type: 'search', league: 'Standard', slug: 'abc'});
   });
 });

@@ -1,0 +1,6 @@
+dist
+coverage
+node_modules
+app
+# build-time generated sources
+src/**/*.generated.ts
