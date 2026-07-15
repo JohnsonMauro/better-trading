@@ -1,6 +1,7 @@
 // Tiny i18n facade: `t(key, params?)` looks the key up in the active catalogue
-// and formats it. English is the only bundled locale today; `setLocale` exists
-// so more can be registered without touching call sites.
+// and formats it. `setLocale` swaps the active catalogue; a missing key falls
+// back to English (then to the key itself) so a partial translation never blanks
+// the UI.
 
 import type {MessageParams} from './format-message';
 import {formatMessage} from './format-message';
@@ -15,7 +16,7 @@ export function setLocale(messages: Catalogue): void {
 }
 
 export function t(key: MessageKey, params?: MessageParams): string {
-  const template = catalogue[key];
+  const template = catalogue[key] ?? en[key];
   if (template === undefined) return key; // surface missing keys instead of blank
 
   return formatMessage(template, params);

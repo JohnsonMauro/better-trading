@@ -22,6 +22,12 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # The bundle freezes dependencies into a signed, auto-updating artifact,
+      # so fail the build on any high/critical advisory (runtime surface is ~0;
+      # the risk is in build-time devDependencies).
+      - name: Audit dependencies
+        run: pnpm audit --audit-level high
+
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test

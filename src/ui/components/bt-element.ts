@@ -7,6 +7,7 @@
 // rebuild after state changes.
 
 import {tokensCss} from '../styles/tokens';
+import {LOCALE_CHANGE_EVENT} from '../i18n/locale-controller';
 
 export abstract class BtElement extends HTMLElement {
   protected readonly root: ShadowRoot;
@@ -14,16 +15,31 @@ export abstract class BtElement extends HTMLElement {
 
   static styles = '';
 
+  // Re-render on locale change, deferred to a microtask so it runs after the
+  // synchronous event dispatch — a parent (e.g. the panel) may detach/re-attach
+  // this element during its own handler, and deferring keeps our re-render
+  // independent of that ordering.
+  private readonly onLocaleChange = (): void => {
+    queueMicrotask(() => {
+      if (this.rendered) this.rerender();
+    });
+  };
+
   constructor() {
     super();
     this.root = this.attachShadow({mode: 'open'});
   }
 
   connectedCallback(): void {
+    document.addEventListener(LOCALE_CHANGE_EVENT, this.onLocaleChange);
     if (this.rendered) return;
     this.rendered = true;
     this.injectStyles();
     this.render();
+  }
+
+  disconnectedCallback(): void {
+    document.removeEventListener(LOCALE_CHANGE_EVENT, this.onLocaleChange);
   }
 
   protected rerender(): void {

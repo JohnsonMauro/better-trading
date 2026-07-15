@@ -111,9 +111,10 @@ describe('BookmarksView', () => {
     });
     await view.refresh();
 
-    // No current location → actions are [rename, archive, delete]; rename is first.
     shadow(view)
-      .querySelectorAll<HTMLButtonElement>('.bt-folder-actions button')[0]!
+      .querySelector<HTMLButtonElement>(
+        '.bt-folder-actions [data-action="rename"]',
+      )!
       .click();
     await vi.waitFor(() =>
       expect(
@@ -137,15 +138,37 @@ describe('BookmarksView', () => {
     });
     await view.refresh();
 
-    // With no current location the actions are [rename, archive, delete].
     shadow(view)
-      .querySelectorAll<HTMLButtonElement>('.bt-folder-actions button')[1]!
+      .querySelector<HTMLButtonElement>(
+        '.bt-folder-actions [data-action="archive"]',
+      )!
       .click();
 
     await vi.waitFor(async () => {
       const archived = (await repo.findAllFolders()).find((f) => f.id === 'f1');
       expect(archived?.archivedAt).not.toBeNull();
     });
+  });
+
+  it('reorders a folder with the move-down button (drag alternative)', async () => {
+    const {view, repo} = makeDeps({
+      folders: [folder('f1', 'A'), folder('f2', 'B')],
+      location: null,
+    });
+    await view.refresh();
+
+    shadow(view)
+      .querySelectorAll<HTMLButtonElement>(
+        '.bt-folder [data-action="move-down"]',
+      )[0]!
+      .click();
+
+    await vi.waitFor(async () =>
+      expect((await repo.findAllFolders()).map((f) => f.id)).toEqual([
+        'f2',
+        'f1',
+      ]),
+    );
   });
 
   it('deletes a folder after inline confirm', async () => {
@@ -155,11 +178,11 @@ describe('BookmarksView', () => {
     });
     await view.refresh();
 
-    const actions = () =>
-      shadow(view).querySelectorAll<HTMLButtonElement>(
-        '.bt-folder-actions button',
-      );
-    actions()[2]!.click(); // delete → shows confirm
+    shadow(view)
+      .querySelector<HTMLButtonElement>(
+        '.bt-folder-actions [data-action="delete"]',
+      )!
+      .click(); // delete → shows confirm
     await vi.waitFor(() =>
       expect(
         shadow(view).querySelector('.bt-folder-actions .bt-danger')
@@ -179,9 +202,10 @@ describe('BookmarksView', () => {
     const {view, repo} = makeDeps({folders: [folder('f1', 'F')]});
     await view.refresh();
 
-    // ＋ save-here is the first action (present because a location exists).
     shadow(view)
-      .querySelectorAll<HTMLButtonElement>('.bt-folder-actions button')[0]!
+      .querySelector<HTMLButtonElement>(
+        '.bt-folder-actions [data-action="save-here"]',
+      )!
       .click();
     await vi.waitFor(() =>
       expect(shadow(view).querySelector('.bt-trades form')).not.toBeNull(),

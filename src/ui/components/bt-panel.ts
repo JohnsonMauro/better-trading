@@ -9,7 +9,12 @@ import type {MessageKey} from '../i18n/locales/en';
 export interface PanelView {
   readonly id: string;
   readonly labelKey: MessageKey;
-  readonly element: HTMLElement;
+  // A view is rendered either as a shadow-DOM element appended to the body, or
+  // (for content that needs the trade site's document-level CSS, e.g. the
+  // pinned-items clones) as a named <slot> the composition root fills with a
+  // light-DOM child of the panel host. Exactly one of these is set.
+  readonly element?: HTMLElement;
+  readonly slotName?: string;
 }
 
 export class BtPanel extends BtElement {
@@ -20,8 +25,15 @@ export class BtPanel extends BtElement {
       padding: var(--bt-space-y) var(--bt-space-x) 0;
       border-bottom: 1px solid var(--bt-gray);
     }
+    .bt-panel-titlebar {
+      display: flex;
+      align-items: center;
+      gap: var(--bt-space-x);
+      margin-bottom: var(--bt-space-y);
+    }
     .bt-panel-title {
-      margin: 0 0 var(--bt-space-y);
+      flex: 1;
+      margin: 0;
       font-family: var(--bt-font-primary);
       font-size: 18px;
       color: var(--bt-white);
@@ -75,36 +87,100 @@ export class BtPanel extends BtElement {
     const header = document.createElement('div');
     header.className = 'bt-panel-header';
 
+    const titlebar = document.createElement('div');
+    titlebar.className = 'bt-panel-titlebar';
+
     const title = document.createElement('h1');
     title.className = 'bt-panel-title';
     title.textContent = t('panel.title');
 
+    // Light-DOM header actions (e.g. the language selector) projected here.
+    const actions = document.createElement('slot');
+    actions.name = 'header-actions';
+
+    titlebar.append(title, actions);
+
     const tabs = document.createElement('div');
     tabs.className = 'bt-panel-tabs';
     tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', t('panel.title'));
+    tabs.addEventListener('keydown', (event) => this.onTabKey(event));
     for (const view of this.views) tabs.append(this.renderTab(view));
 
-    header.append(title, tabs);
+    header.append(titlebar, tabs);
     return header;
   }
 
   private renderTab(view: PanelView): HTMLElement {
+    const selected = view.id === this.activeId;
     const tab = document.createElement('button');
     tab.className = 'bt-panel-tab';
     tab.type = 'button';
+    tab.id = tabId(view.id);
     tab.setAttribute('role', 'tab');
-    tab.setAttribute('aria-selected', String(view.id === this.activeId));
+    tab.setAttribute('aria-selected', String(selected));
+    tab.setAttribute('aria-controls', panelId(view.id));
+    // Roving tabindex: only the selected tab is in the tab order; arrows move
+    // between tabs (WAI-ARIA tabs pattern).
+    tab.tabIndex = selected ? 0 : -1;
     tab.dataset.viewId = view.id;
     tab.textContent = t(view.labelKey);
     tab.addEventListener('click', () => this.selectView(view.id));
     return tab;
   }
 
+  // Automatic-activation tabs: Left/Right wrap, Home/End jump.
+  private onTabKey(event: KeyboardEvent): void {
+    const ids = this.views.map((view) => view.id);
+    const current = this.activeId ? ids.indexOf(this.activeId) : 0;
+    if (current === -1) return;
+
+    let next: number;
+    switch (event.key) {
+      case 'ArrowRight':
+        next = (current + 1) % ids.length;
+        break;
+      case 'ArrowLeft':
+        next = (current - 1 + ids.length) % ids.length;
+        break;
+      case 'Home':
+        next = 0;
+        break;
+      case 'End':
+        next = ids.length - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const nextId = ids[next];
+    if (nextId === undefined || nextId === this.activeId) return;
+    this.selectView(nextId);
+    queueMicrotask(() => this.focusActiveTab());
+  }
+
+  private focusActiveTab(): void {
+    if (this.activeId)
+      this.root.querySelector<HTMLElement>(`#${tabId(this.activeId)}`)?.focus();
+  }
+
   private renderBody(): HTMLElement {
     const body = document.createElement('div');
     body.className = 'bt-panel-body';
+    if (this.activeId) {
+      body.id = panelId(this.activeId);
+      body.setAttribute('role', 'tabpanel');
+      body.setAttribute('aria-labelledby', tabId(this.activeId));
+      body.tabIndex = 0;
+    }
     const active = this.views.find((view) => view.id === this.activeId);
-    if (active) body.append(active.element);
+    if (active?.slotName) {
+      const slot = document.createElement('slot');
+      slot.name = active.slotName;
+      body.append(slot);
+    } else if (active?.element) {
+      body.append(active.element);
+    }
     return body;
   }
 
@@ -113,6 +189,16 @@ export class BtPanel extends BtElement {
     this.activeId = id;
     this.rerender();
   }
+}
+
+// Tab/panel ids are same-shadow-root, so IDREF wiring (aria-controls /
+// aria-labelledby) is valid here (it would not cross a shadow boundary).
+function tabId(viewId: string): string {
+  return `bt-tab-${viewId}`;
+}
+
+function panelId(viewId: string): string {
+  return `bt-tabpanel-${viewId}`;
 }
 
 export const BT_PANEL_TAG = 'bt-panel';

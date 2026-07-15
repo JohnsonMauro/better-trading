@@ -2,5 +2,7 @@ dist
 coverage
 node_modules
 app
+dev.debug
+
 # build-time generated sources
 src/**/*.generated.ts

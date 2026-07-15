@@ -55,3 +55,56 @@ div.row[bt-regroup-state='hidden'] {
 div.row[bt-regroup-state='visible'] {
   background: rgba(16, 16, 16, 0.8) !important;
 }
+
+/* pinnable: the pin/unpin button and the pinned-row highlight. Ported from
+ * globals/_pinnable.scss. The two labels are stacked and swapped by CSS based
+ * on the row's `bt-pinned` class, so the label reflects state without JS. */
+.bt-pin-button {
+  /* Wide enough for "Unpin" so it doesn't resize when toggling. */
+  min-width: 47px !important;
+}
+
+.bt-pin-button .bt-pin-button-pinned {
+  display: none;
+}
+
+.bt-pin-button .bt-pin-button-unpinned {
+  display: block;
+}
+
+.bt-pinned {
+  box-shadow: inset 0 0 10px 2px #4c4c7d;
+}
+
+.bt-pinned .bt-pin-button .bt-pin-button-pinned {
+  display: block;
+}
+
+.bt-pinned .bt-pin-button .bt-pin-button-unpinned {
+  display: none;
+}
+
+.bt-pinned-glow {
+  animation: bt-pinned-glow-keyframes 1s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-pinned-glow {
+    animation: none;
+    /* Keep a static highlight so the scrolled-to item is still identifiable. */
+    box-shadow: inset 0 0 10px 2px #4c4c7d;
+  }
+}
+
+@keyframes bt-pinned-glow-keyframes {
+  0%,
+  50%,
+  100% {
+    box-shadow: inset 0 0 10px 2px #4c4c7d;
+  }
+
+  25%,
+  75% {
+    box-shadow: inset 0 0 20px 10px #4c4c7d;
+  }
+}

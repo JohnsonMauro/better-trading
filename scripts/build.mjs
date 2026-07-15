@@ -5,7 +5,7 @@
 //   node scripts/build.mjs --watch    rebuild on change (dev)
 
 import {build, context} from 'esbuild';
-import {readFile, mkdir, copyFile, writeFile, readdir, access} from 'node:fs/promises';
+import {readFile, mkdir, copyFile, writeFile, readdir, access, stat} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -13,6 +13,15 @@ import {fileURLToPath} from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TARGETS = ['chrome', 'firefox'];
 const WATCH = process.argv.includes('--watch');
+
+// Per-entry size budgets for the minified production bundles (bytes). The
+// content script parses on the trade site's main thread, so it is kept under the
+// 150 KB target from the perf guidance; the worker is tiny. A production build
+// that blows a budget fails so regressions are caught in CI, not by users.
+const BUNDLE_BUDGETS = {
+  'content-script.js': 150 * 1024,
+  'service-worker.js': 50 * 1024,
+};
 
 const {buildManifest} = await import('./manifest.mjs');
 const {writeChangelogModule} = await import('./changelog.mjs');
@@ -60,6 +69,23 @@ async function writeStaticAssets(target, outdir) {
   }
 }
 
+async function checkBudgets(target, outdir) {
+  const violations = [];
+  for (const [file, max] of Object.entries(BUNDLE_BUDGETS)) {
+    const filePath = join(outdir, file);
+    if (!existsSync(filePath)) continue;
+    const {size} = await stat(filePath);
+    const kb = (size / 1024).toFixed(1);
+    const maxKb = (max / 1024).toFixed(0);
+    if (size > max) {
+      violations.push(`${target}/${file}: ${kb} KB exceeds ${maxKb} KB budget`);
+    } else {
+      console.log(`[budget] ${target}/${file}: ${kb} KB / ${maxKb} KB`);
+    }
+  }
+  return violations;
+}
+
 async function buildTarget(target) {
   const outdir = join(ROOT, 'dist', target);
   await mkdir(outdir, {recursive: true});
@@ -77,17 +103,26 @@ async function buildTarget(target) {
       ],
     });
     await ctx.watch();
-  } else {
-    await build(esbuildOptions(outdir));
-    await writeStaticAssets(target, outdir);
+    return [];
   }
+
+  await build(esbuildOptions(outdir));
+  await writeStaticAssets(target, outdir);
+  return checkBudgets(target, outdir);
 }
 
 await access(ENTRIES['content-script']).catch(() => {
   throw new Error(`Missing entry: ${ENTRIES['content-script']}`);
 });
 
-await Promise.all(TARGETS.map(buildTarget));
+const violations = (await Promise.all(TARGETS.map(buildTarget))).flat();
 
-if (WATCH) console.log('[build] watching for changes…');
-else console.log(`[build] done → dist/{${TARGETS.join(',')}}`);
+if (WATCH) {
+  console.log('[build] watching for changes…');
+} else if (violations.length > 0) {
+  console.error('[build] bundle budget exceeded:');
+  for (const violation of violations) console.error(`  - ${violation}`);
+  process.exit(1);
+} else {
+  console.log(`[build] done → dist/{${TARGETS.join(',')}}`);
+}

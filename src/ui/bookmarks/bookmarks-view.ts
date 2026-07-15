@@ -21,6 +21,12 @@ import {
   reorderBookmarks,
   toggleBookmarkCompletion,
 } from '../../application/bookmarks/bookmark-use-cases';
+import {exportFolder} from '../../application/bookmarks/folder-transfer';
+import {
+  defineTransferView,
+  BT_TRANSFER_TAG,
+  type BtTransferView,
+} from './transfer-view';
 import {
   renameFolder,
   setFolderIcon,
@@ -57,9 +63,16 @@ export class BookmarksView extends BtElement {
     button {
       font: inherit; color: var(--bt-beige); background: var(--bt-gray);
       border: 1px solid var(--bt-gray-alt); border-radius: var(--bt-radius);
-      padding: 3px 8px; cursor: pointer;
+      padding: 3px 8px; cursor: pointer; min-height: 24px;
     }
     button:hover { color: var(--bt-white); }
+    button:focus-visible { outline: 2px solid var(--bt-beige); outline-offset: 1px; }
+    .bt-folder-actions button, .bt-trade button.bt-danger { min-width: 24px; }
+    /* Accessible name for icon-only buttons, hidden but present in the a11y tree. */
+    .bt-visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
     button.bt-link { background: none; border: none; padding: 0; color: var(--bt-beige); text-align: left; }
     button.bt-danger { border-color: var(--bt-red-alt); }
     input { font: inherit; color: var(--bt-white); background: var(--bt-black);
@@ -85,6 +98,10 @@ export class BookmarksView extends BtElement {
     .bt-icon-picker { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; padding: 6px; }
     .bt-icon-option { width: 26px; height: 26px; padding: 2px; }
     .bt-icon-option img { width: 100%; height: 100%; }
+    .bt-export { padding: 6px; }
+    .bt-export-code { width: 100%; min-height: 44px; resize: vertical; font: inherit;
+      color: var(--bt-white); background: var(--bt-black); border: 1px solid var(--bt-gray-alt); border-radius: var(--bt-radius); padding: 4px 6px; }
+    .bt-export-actions { display: flex; gap: 4px; margin-top: 4px; }
   `;
 
   private deps: BookmarksViewDeps | null = null;
@@ -97,12 +114,26 @@ export class BookmarksView extends BtElement {
   private confirmDeleteFolderId: string | null = null;
   private savingTradeFolderId: string | null = null;
   private pickingIconFolderId: string | null = null;
+  private exportingFolderId: string | null = null;
+  private exportString = '';
 
   private dragFolderId: string | null = null;
   private dragTrade: {folderId: string; id: string} | null = null;
 
+  // Persistent so bookmarks-tree re-renders don't reset the transfer UI state.
+  private transferView: BtTransferView | null = null;
+
   configure(deps: BookmarksViewDeps): void {
     this.deps = deps;
+
+    defineTransferView();
+    const transfer = document.createElement(BT_TRANSFER_TAG) as BtTransferView;
+    transfer.configure({
+      bookmarks: deps.bookmarks,
+      onChange: () => void this.refresh(),
+    });
+    this.transferView = transfer;
+
     void this.refresh();
   }
 
@@ -135,6 +166,9 @@ export class BookmarksView extends BtElement {
       for (const folder of this.folders) list.append(this.renderFolder(folder));
       wrapper.append(list);
     }
+
+    // Persistent import/backup controls (state survives tree re-renders).
+    if (this.transferView) wrapper.append(this.transferView);
 
     this.root.append(wrapper);
   }
@@ -177,20 +211,56 @@ export class BookmarksView extends BtElement {
     li.append(this.renderFolderHeader(folder));
     if (this.pickingIconFolderId === folder.id)
       li.append(this.renderIconPicker(folder));
+    if (this.exportingFolderId === folder.id)
+      li.append(this.renderExportPanel());
     if (this.expanded.has(folder.id)) li.append(this.renderTrades(folder));
 
     return li;
+  }
+
+  private renderExportPanel(): HTMLElement {
+    const panel = document.createElement('div');
+    panel.className = 'bt-export';
+
+    const textarea = document.createElement('textarea');
+    textarea.readOnly = true;
+    textarea.className = 'bt-export-code';
+    textarea.value = this.exportString;
+    textarea.title = t('bookmarks.export.helper');
+    textarea.setAttribute('aria-label', t('bookmarks.export.title'));
+
+    const actions = document.createElement('div');
+    actions.className = 'bt-export-actions';
+    const copy = button(t('bookmarks.export.copy'), () => {
+      textarea.select();
+      void navigator.clipboard?.writeText(this.exportString);
+    });
+    const close = button(t('bookmarks.export.close'), () => {
+      this.exportingFolderId = null;
+      this.exportString = '';
+      this.rerender();
+    });
+    actions.append(copy, close);
+
+    panel.append(textarea, actions);
+    return panel;
   }
 
   private renderFolderHeader(folder: BookmarkFolder): HTMLElement {
     const header = document.createElement('div');
     header.className = 'bt-folder-header';
 
+    const expanded = this.expanded.has(folder.id);
     const caret = button(
-      this.expanded.has(folder.id) ? '▾' : '▸',
+      expanded ? '▾' : '▸',
       () => void this.toggleExpand(folder.id),
+      {
+        iconLabel: folder.title || '(untitled)',
+        action: 'toggle',
+      },
     );
     caret.className = 'bt-caret';
+    caret.setAttribute('aria-expanded', String(expanded));
 
     const icon = this.renderFolderIcon(folder);
     const badge = el('span', {
@@ -236,16 +306,26 @@ export class BookmarksView extends BtElement {
     const slot = button('', () => this.toggleIconPicker(folder.id), {
       title: t('bookmarks.pick-icon'),
       className: 'bt-icon',
+      action: 'pick-icon',
     });
+    // The image/glyph is decorative; the button's name comes from aria-label.
+    slot.setAttribute('aria-label', t('bookmarks.pick-icon'));
+    slot.setAttribute(
+      'aria-expanded',
+      String(this.pickingIconFolderId === folder.id),
+    );
     const url =
       folder.icon && this.deps?.iconUrl ? this.deps.iconUrl(folder.icon) : null;
     if (url) {
       const img = document.createElement('img');
       img.src = url;
-      img.alt = folder.icon ?? '';
+      img.alt = '';
       slot.append(img);
     } else {
-      slot.textContent = folder.icon ? '◆' : '◇';
+      const glyph = document.createElement('span');
+      glyph.setAttribute('aria-hidden', 'true');
+      glyph.textContent = folder.icon ? '◆' : '◇';
+      slot.append(glyph);
     }
     return slot;
   }
@@ -298,10 +378,22 @@ export class BookmarksView extends BtElement {
             this.expanded.add(folder.id);
             void this.toggleExpand(folder.id, true);
           },
-          {title: t('bookmarks.save-here')},
+          {iconLabel: t('bookmarks.save-here'), action: 'save-here'},
         ),
       );
     }
+
+    // Keyboard/no-drag alternative to reordering (WCAG 2.5.7).
+    actions.append(
+      button('↑', () => void this.handleMoveFolder(folder.id, -1), {
+        iconLabel: t('bookmarks.move-up'),
+        action: 'move-up',
+      }),
+      button('↓', () => void this.handleMoveFolder(folder.id, 1), {
+        iconLabel: t('bookmarks.move-down'),
+        action: 'move-down',
+      }),
+    );
 
     actions.append(
       button(
@@ -310,8 +402,15 @@ export class BookmarksView extends BtElement {
           this.renamingFolderId = folder.id;
           this.rerender();
         },
-        {title: t('bookmarks.rename')},
+        {iconLabel: t('bookmarks.rename'), action: 'rename'},
       ),
+    );
+
+    actions.append(
+      button('⤓', () => void this.handleExportFolder(folder.id), {
+        iconLabel: t('bookmarks.export-folder'),
+        action: 'export',
+      }),
     );
 
     actions.append(
@@ -319,9 +418,10 @@ export class BookmarksView extends BtElement {
         folder.archivedAt ? '⊙' : '⊘',
         () => void this.handleToggleArchive(folder.id),
         {
-          title: folder.archivedAt
+          iconLabel: folder.archivedAt
             ? t('bookmarks.unarchive')
             : t('bookmarks.archive'),
+          action: 'archive',
         },
       ),
     );
@@ -330,8 +430,8 @@ export class BookmarksView extends BtElement {
       const confirm = button(
         t('bookmarks.confirm'),
         () => void this.handleDeleteFolder(folder.id),
+        {className: 'bt-danger', action: 'confirm-delete'},
       );
-      confirm.className = 'bt-danger';
       actions.append(confirm);
     } else {
       actions.append(
@@ -341,7 +441,11 @@ export class BookmarksView extends BtElement {
             this.confirmDeleteFolderId = folder.id;
             this.rerender();
           },
-          {title: t('bookmarks.delete'), className: 'bt-danger'},
+          {
+            iconLabel: t('bookmarks.delete'),
+            className: 'bt-danger',
+            action: 'delete',
+          },
         ),
       );
     }
@@ -391,6 +495,7 @@ export class BookmarksView extends BtElement {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = trade.completedAt !== null;
+    checkbox.setAttribute('aria-label', trade.title || '(untitled)');
     checkbox.addEventListener(
       'change',
       () => void this.handleToggleComplete(folderId, trade.id),
@@ -402,13 +507,34 @@ export class BookmarksView extends BtElement {
     title.className = 'bt-link bt-trade-title';
     title.title = t('bookmarks.open');
 
+    const moveUp = button(
+      '↑',
+      () => void this.handleMoveTrade(folderId, trade.id, -1),
+      {
+        iconLabel: t('bookmarks.move-up'),
+        action: 'move-up',
+      },
+    );
+    const moveDown = button(
+      '↓',
+      () => void this.handleMoveTrade(folderId, trade.id, 1),
+      {
+        iconLabel: t('bookmarks.move-down'),
+        action: 'move-down',
+      },
+    );
+
     const remove = button(
       '🗑',
       () => void this.handleDeleteTrade(folderId, trade.id),
-      {className: 'bt-danger'},
+      {
+        iconLabel: t('bookmarks.delete'),
+        className: 'bt-danger',
+        action: 'delete',
+      },
     );
 
-    li.append(checkbox, title, remove);
+    li.append(checkbox, title, moveUp, moveDown, remove);
     return li;
   }
 
@@ -423,6 +549,8 @@ export class BookmarksView extends BtElement {
 
     const input = document.createElement('input');
     input.placeholder = placeholder;
+    // Placeholders are not a reliable accessible name; label the field too.
+    input.setAttribute('aria-label', placeholder);
     input.value = initialValue;
 
     form.addEventListener('submit', (event) => {
@@ -460,6 +588,14 @@ export class BookmarksView extends BtElement {
     await updateFolder(this.deps.bookmarks, renameFolder(folder, title));
     this.renamingFolderId = null;
     await this.refresh();
+  }
+
+  private async handleExportFolder(folderId: string): Promise<void> {
+    if (!this.deps) return;
+    this.exportString =
+      (await exportFolder(this.deps.bookmarks, folderId)) ?? '';
+    this.exportingFolderId = folderId;
+    this.rerender();
   }
 
   private toggleIconPicker(folderId: string): void {
@@ -609,6 +745,53 @@ export class BookmarksView extends BtElement {
     await this.loadTrades(folderId);
     this.rerender();
   }
+
+  // Keyboard/no-drag reordering: swap a folder with its neighbour (WCAG 2.5.7).
+  private async handleMoveFolder(
+    folderId: string,
+    delta: number,
+  ): Promise<void> {
+    if (!this.deps) return;
+    const order = swap(
+      this.folders.map((folder) => folder.id),
+      folderId,
+      delta,
+    );
+    if (!order) return;
+    await reorderFolders(this.deps.bookmarks, order);
+    await this.refresh();
+  }
+
+  private async handleMoveTrade(
+    folderId: string,
+    tradeId: string,
+    delta: number,
+  ): Promise<void> {
+    if (!this.deps) return;
+    const trades = this.tradesByFolder.get(folderId) ?? [];
+    const order = swap(
+      trades.map((trade) => trade.id),
+      tradeId,
+      delta,
+    );
+    if (!order) return;
+    await reorderBookmarks(this.deps.bookmarks, folderId, order);
+    await this.loadTrades(folderId);
+    this.rerender();
+  }
+}
+
+// Returns a new id order with `id` moved by `delta` (±1), or null if the move
+// would fall off either end.
+function swap(ids: string[], id: string, delta: number): string[] | null {
+  const from = ids.indexOf(id);
+  const to = from + delta;
+  if (from === -1 || to < 0 || to >= ids.length) return null;
+  const next = [...ids];
+  const moved = next[from]!;
+  next[from] = next[to]!;
+  next[to] = moved;
+  return next;
 }
 
 // ── tiny DOM helpers ─────────────────────────────────────────────────────────
@@ -623,16 +806,39 @@ function el(
   return node;
 }
 
+interface ButtonOptions {
+  title?: string;
+  className?: string;
+  // For icon-only buttons: the glyph (`label`) is hidden from assistive tech and
+  // this text becomes the accessible name (visually hidden, but part of the name
+  // — more robust and translatable than aria-label).
+  iconLabel?: string;
+  // Stable hook for tests/automation, independent of button order.
+  action?: string;
+}
+
 function button(
   label: string,
   onClick: () => void,
-  opts: {title?: string; className?: string} = {},
+  opts: ButtonOptions = {},
 ): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.textContent = label;
+  if (opts.iconLabel) {
+    const glyph = document.createElement('span');
+    glyph.setAttribute('aria-hidden', 'true');
+    glyph.textContent = label;
+    const name = document.createElement('span');
+    name.className = 'bt-visually-hidden';
+    name.textContent = opts.iconLabel;
+    btn.append(glyph, name);
+    if (!opts.title) btn.title = opts.iconLabel;
+  } else {
+    btn.textContent = label;
+  }
   if (opts.title) btn.title = opts.title;
   if (opts.className) btn.className = opts.className;
+  if (opts.action) btn.dataset.action = opts.action;
   btn.addEventListener('click', onClick);
   return btn;
 }

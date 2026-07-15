@@ -1,0 +1,118 @@
+/* Styles for the Pinned Items view. This view is LIGHT DOM (it re-displays
+ * cloned trade-site item markup that relies on the site's own CSS), so these
+ * rules live in the injected content-script stylesheet, not a shadow root — and
+ * use literal colors since the shadow-scoped design tokens don't reach here.
+ * Ported from the legacy page/pinned-items/styles.module.scss, whose :global()
+ * overrides re-styled the cloned tooltip/price nodes. */
+
+.bt-pinned-items {
+  display: grid;
+  grid-gap: 10px;
+}
+
+.bt-pinned-item {
+  background-color: #000;
+}
+
+.bt-pinned-item .itemPopupContainer {
+  margin: 0;
+  background-color: #000;
+}
+
+.bt-pinned-item .itemPopupAdditional {
+  padding: 3px 0;
+  background-color: #000;
+}
+
+.bt-pinned-item .itemPopupAdditional .s {
+  width: 33.33%;
+  text-align: center;
+}
+
+.bt-pinned-item .itemPopupAdditional .lc {
+  color: #7f7f7f;
+}
+
+.bt-pinned-item .itemPopupAdditional .lc .colourDefault::before,
+.bt-pinned-item .itemPopupAdditional .lc .colourAugmented::before {
+  content: ':';
+  margin-right: 3px;
+}
+
+.bt-pinned-item .itemPopupAdditional .lc .colourDefault {
+  color: #fff;
+}
+
+.bt-pinned-item .itemPopupAdditional .lc .colourAugmented {
+  color: #88f;
+}
+
+.bt-pinned-item-icon {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  background-color: #000;
+}
+
+.bt-pinned-item .newItemContainer .sockets {
+  display: block;
+}
+
+.bt-pinned-item .price {
+  display: flex;
+  justify-content: center;
+  padding: 5px 10px 10px;
+  background-color: #000;
+  color: #a38d6d;
+}
+
+.bt-pinned-item .price img {
+  height: 25px;
+}
+
+.bt-pinned-item .price br,
+.bt-pinned-item .price .currency-text span,
+.bt-pinned-item .price .price-label {
+  display: none;
+}
+
+.bt-pinned-item-actions {
+  display: flex;
+  gap: 5px;
+  padding: 10px;
+  background-color: #000;
+}
+
+.bt-pinned-item-scroll {
+  flex: 1 1 auto;
+}
+
+/* Our own chrome buttons + alert boxes (not cloned site markup). */
+.bt-pinned-button {
+  padding: 4px 10px;
+  border: 1px solid #7a7a7a;
+  border-radius: 3px;
+  background-color: #0f304d;
+  color: #fff8e1;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bt-pinned-button:hover {
+  color: #fff;
+}
+
+.bt-pinned-clear {
+  width: 100%;
+  margin-top: 5px;
+  background-color: #8a5609;
+}
+
+.bt-pinned-alert {
+  padding: 8px 10px;
+  border: 1px solid #666521;
+  border-radius: 3px;
+  background-color: rgba(102, 101, 33, 0.15);
+  color: #cfcf8a;
+  font-size: 12px;
+}

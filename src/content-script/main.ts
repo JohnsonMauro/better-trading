@@ -5,6 +5,7 @@
 
 import '../ui/styles/enhancers.css';
 import '../ui/styles/layout.css';
+import '../ui/styles/pinned-items.css';
 
 import {extensionApi} from '../infrastructure/extension/extension-api';
 import {ExtensionStorage} from '../infrastructure/extension/storage';
@@ -29,17 +30,30 @@ import type {PricingDeps} from '../application/pricing/get-chaos-ratios';
 import {enhanceItem} from '../application/item-results/enhance-item';
 import type {HistoryDeps} from '../application/history/history-use-cases';
 import {recordVisit} from '../application/history/history-use-cases';
+import type {SettingsDeps} from '../application/settings/enhancer-settings';
+import {getDisabledEnhancers} from '../application/settings/enhancer-settings';
+import {LocalStorageEnhancerSettings} from '../infrastructure/settings/local-storage-enhancer-settings';
 
 import {gameToVersion} from '../domain/trade-location/trade-site-version';
 import {buildTradeUrl} from '../domain/trade-location/trade-location';
 import type {ChaosRatios} from '../domain/pricing/chaos-ratios';
 import type {SavedTradeLocation} from '../domain/bookmarks/bookmark';
 import {buildStatNeedles} from '../domain/item-results/stat-filters';
+import type {EnhancerSlug} from '../domain/settings/enhancer';
 
 import {renderItemDecorations} from '../ui/item-results/render-decorations';
 import {highlightStatFilters} from '../ui/item-results/highlight-stat-filters';
 import {regroupSimilar} from '../ui/item-results/regroup-similars';
+import {renderPinButton} from '../ui/item-results/pin-button';
+import {PinnedItemsStore} from '../ui/item-results/pinned-items-store';
 import {t} from '../ui/i18n/t';
+import {applyLocale} from '../ui/i18n/locale-controller';
+import {resolveLocale} from '../ui/i18n/locales';
+import {
+  defineLanguageSelector,
+  BT_LANGUAGE_SELECTOR_TAG,
+  type BtLanguageSelector,
+} from '../ui/i18n/language-selector';
 import {mountUi} from '../ui/host';
 import {
   defineBookmarksView,
@@ -57,21 +71,60 @@ import {
   type BtChangelogBanner,
 } from '../ui/changelog/changelog-banner';
 import {currentChangelog} from '../ui/changelog/changelog-data.generated';
+import {
+  definePinnedItemsView,
+  BT_PINNED_ITEMS_TAG,
+  type BtPinnedItemsView,
+} from '../ui/pinned-items/pinned-items-view';
+import {
+  defineSettingsView,
+  BT_SETTINGS_TAG,
+  type BtSettingsView,
+} from '../ui/settings/settings-view';
 
-function bootstrap(): void {
+// Live on/off state for the toggleable enhancers, shared by reference between
+// the enhancement handler (reads it per row) and the Settings tab (mutates it).
+interface EnhancerGate {
+  disabled: ReadonlySet<EnhancerSlug>;
+}
+
+async function bootstrap(): Promise<void> {
   const storage = new ExtensionStorage(storageArea());
   const location = new TradeLocationObserver();
+  // Pinned items are in-memory session state shared between the result-row pin
+  // button and the Pinned Items panel tab.
+  const pinnedItems = new PinnedItemsStore();
 
-  wireItemEnhancement(storage, location);
-  wirePanel(storage, location);
+  // Resolve + apply the UI locale before anything renders (saved override wins,
+  // else the browser languages). Persisted in chrome.storage; en-only fallback.
+  const savedLocale = await storage.getValue<string>(LOCALE_KEY);
+  applyLocale(resolveLocale(savedLocale, navigator.languages));
+
+  // Load enhancer settings before the first enhance pass so disabled enhancers
+  // don't briefly apply to the initial results.
+  const settings: SettingsDeps = {
+    repository: new LocalStorageEnhancerSettings(),
+  };
+  const gate: EnhancerGate = {
+    disabled: new Set(await getDisabledEnhancers(settings)),
+  };
+
+  wireItemEnhancement(storage, location, pinnedItems, gate);
+  wirePanel(storage, location, pinnedItems, settings, gate);
 
   location.connect();
+  // Tear the location observer down when the page goes away so its polling
+  // timer and focus/blur listeners don't leak (the result observer tears down
+  // in wireItemEnhancement).
+  window.addEventListener('pagehide', () => location.disconnect());
   document.documentElement.dataset.betterTrading = 'active';
 }
 
 function wireItemEnhancement(
   storage: ExtensionStorage,
   location: TradeLocationObserver,
+  pinnedItems: PinnedItemsStore,
+  gate: EnhancerGate,
 ): void {
   const pricing: PricingDeps = {
     source: new MessagingPricingRepository(sendRuntimeMessage),
@@ -104,21 +157,47 @@ function wireItemEnhancement(
 
     const version = gameToVersion(current.game);
     const ratios = version === '1' ? await ratiosFor(current.league) : {};
-    renderItemDecorations(row, enhanceItem(item, {ratios, version}));
 
-    statNeedles ??= buildStatNeedles(scrapeStats());
-    highlightStatFilters(row, statNeedles);
-    regroupSimilar(row, (count) =>
-      t('item-results.regroup-similars.button', {count}),
-    );
+    // Each enhancer is skipped when disabled in Settings. Toggling only affects
+    // rows enhanced afterwards (already-decorated rows keep their state until a
+    // new search), matching the legacy behavior.
+    const decorations = enhanceItem(item, {ratios, version});
+    renderItemDecorations(row, {
+      pricingBadges: gate.disabled.has('equivalent-pricings')
+        ? []
+        : decorations.pricingBadges,
+      maximumSockets: gate.disabled.has('maximum-sockets')
+        ? null
+        : decorations.maximumSockets,
+    });
+
+    if (!gate.disabled.has('highlight-stat-filters')) {
+      statNeedles ??= buildStatNeedles(scrapeStats());
+      highlightStatFilters(row, statNeedles);
+    }
+    if (!gate.disabled.has('regroup-similars')) {
+      regroupSimilar(row, (count) =>
+        t('item-results.regroup-similars.button', {count}),
+      );
+    }
+    renderPinButton(row, pinnedItems, {
+      pin: t('item-results.pinnable.pin'),
+      unpin: t('item-results.pinnable.unpin'),
+    });
   });
 
   results.connect();
+  // Disconnect the MutationObserver on navigation away to avoid a detached-DOM
+  // leak on the trade site's main thread.
+  window.addEventListener('pagehide', () => results.disconnect());
 }
 
 function wirePanel(
   storage: ExtensionStorage,
   location: TradeLocationObserver,
+  pinnedItems: PinnedItemsStore,
+  settings: SettingsDeps,
+  gate: EnhancerGate,
 ): void {
   const bookmarks: BookmarksDeps = {
     repository: new StorageBookmarksRepository(storage, defaultIdGenerator),
@@ -159,6 +238,42 @@ function wirePanel(
     now: () => Date.now(),
   });
 
+  // Pinned Items lives in light DOM (cloned trade markup needs the site's CSS),
+  // so it is a slot-projected view: created as a child of the panel host and
+  // shown through the shadow body's <slot name="pinned"> when its tab is active.
+  definePinnedItemsView();
+  const pinnedView = document.createElement(
+    BT_PINNED_ITEMS_TAG,
+  ) as BtPinnedItemsView;
+  pinnedView.slot = 'pinned';
+  pinnedView.configure(pinnedItems);
+
+  // Language selector projected into the panel header. Persist the choice and
+  // apply it live (applyLocale broadcasts so every mounted view re-renders).
+  defineLanguageSelector();
+  const languageSelector = document.createElement(
+    BT_LANGUAGE_SELECTOR_TAG,
+  ) as BtLanguageSelector;
+  languageSelector.slot = 'header-actions';
+  languageSelector.configure({
+    onSelect: (code) => {
+      void storage.setValue(LOCALE_KEY, code);
+      applyLocale(code);
+    },
+  });
+
+  defineSettingsView();
+  const settingsView = document.createElement(
+    BT_SETTINGS_TAG,
+  ) as BtSettingsView;
+  settingsView.configure({
+    settings,
+    // Keep the live enhancement gate in sync as the user toggles enhancers.
+    onChange: (disabled) => {
+      gate.disabled = new Set(disabled);
+    },
+  });
+
   // Log each new search location as the user navigates, then refresh the view.
   location.subscribe(({current}) => {
     if (!current) return;
@@ -182,11 +297,17 @@ function wirePanel(
         element: bookmarksView,
       },
       {id: 'history', labelKey: 'panel.tabs.history', element: historyView},
+      {id: 'pinned', labelKey: 'panel.tabs.pinned', slotName: 'pinned'},
+      {id: 'settings', labelKey: 'panel.tabs.settings', element: settingsView},
     ],
-    {banner: buildChangelogBanner(storage)},
+    {
+      banner: buildChangelogBanner(storage),
+      slotted: [pinnedView, languageSelector],
+    },
   );
 }
 
+const LOCALE_KEY = 'locale';
 const DISMISSED_CHANGELOG_KEY = 'dismissed-changelog';
 
 function buildChangelogBanner(storage: ExtensionStorage): BtChangelogBanner {
@@ -236,4 +357,4 @@ function storageArea(): StorageArea {
   };
 }
 
-bootstrap();
+void bootstrap();

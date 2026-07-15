@@ -65,6 +65,34 @@ describe('BtPanel', () => {
     expect(selected?.textContent).toBe('History');
   });
 
+  it('wires tab/tabpanel roles with roving tabindex', () => {
+    const panel = mountPanel();
+    const tabs =
+      panel.shadowRoot!.querySelectorAll<HTMLElement>('.bt-panel-tab');
+    const body = panel.shadowRoot!.querySelector('.bt-panel-body')!;
+
+    expect(tabs[0]!.tabIndex).toBe(0); // selected tab is in the tab order
+    expect(tabs[1]!.tabIndex).toBe(-1);
+    expect(tabs[0]!.getAttribute('aria-controls')).toBe(body.id);
+    expect(body.getAttribute('role')).toBe('tabpanel');
+    expect(body.getAttribute('aria-labelledby')).toBe(tabs[0]!.id);
+  });
+
+  it('switches tabs with the arrow keys', () => {
+    const panel = mountPanel();
+    const tablist = panel.shadowRoot!.querySelector('[role="tablist"]')!;
+
+    tablist.dispatchEvent(
+      new KeyboardEvent('keydown', {key: 'ArrowRight', bubbles: true}),
+    );
+    expect(panel.activeView).toBe('history');
+
+    tablist.dispatchEvent(
+      new KeyboardEvent('keydown', {key: 'Home', bubbles: true}),
+    );
+    expect(panel.activeView).toBe('bookmarks');
+  });
+
   it('keeps the active tab across setViews when it still exists', () => {
     const panel = mountPanel();
     panel
