@@ -88,26 +88,21 @@ interface EnhancerGate {
   disabled: ReadonlySet<EnhancerSlug>;
 }
 
-async function bootstrap(): Promise<void> {
+// Mounts synchronously so the panel always appears; persisted config (locale,
+// enhancer toggles) is loaded afterwards and applied without blocking the UI —
+// a slow or failing storage read must never leave the page with no panel.
+function bootstrap(): void {
   const storage = new ExtensionStorage(storageArea());
   const location = new TradeLocationObserver();
   // Pinned items are in-memory session state shared between the result-row pin
   // button and the Pinned Items panel tab.
   const pinnedItems = new PinnedItemsStore();
 
-  // Resolve + apply the UI locale before anything renders (saved override wins,
-  // else the browser languages). Persisted in chrome.storage; en-only fallback.
-  const savedLocale = await storage.getValue<string>(LOCALE_KEY);
-  applyLocale(resolveLocale(savedLocale, navigator.languages));
-
-  // Load enhancer settings before the first enhance pass so disabled enhancers
-  // don't briefly apply to the initial results.
   const settings: SettingsDeps = {
     repository: new LocalStorageEnhancerSettings(),
   };
-  const gate: EnhancerGate = {
-    disabled: new Set(await getDisabledEnhancers(settings)),
-  };
+  // Starts all-enabled; refined once storage resolves (see loadEnhancerGate).
+  const gate: EnhancerGate = {disabled: new Set()};
 
   wireItemEnhancement(storage, location, pinnedItems, gate);
   wirePanel(storage, location, pinnedItems, settings, gate);
@@ -118,6 +113,28 @@ async function bootstrap(): Promise<void> {
   // in wireItemEnhancement).
   window.addEventListener('pagehide', () => location.disconnect());
   document.documentElement.dataset.betterTrading = 'active';
+
+  void loadLocale(storage);
+  void loadEnhancerGate(settings, gate);
+}
+
+// Applies the saved (or browser-detected) locale after mount; broadcasts a
+// locale-change so every mounted view re-renders. Falls back to detection on
+// any storage error.
+async function loadLocale(storage: ExtensionStorage): Promise<void> {
+  const saved = await storage.getValue<string>(LOCALE_KEY).catch(() => null);
+  applyLocale(resolveLocale(saved, navigator.languages));
+}
+
+async function loadEnhancerGate(
+  settings: SettingsDeps,
+  gate: EnhancerGate,
+): Promise<void> {
+  try {
+    gate.disabled = new Set(await getDisabledEnhancers(settings));
+  } catch {
+    // Keep everything enabled on error.
+  }
 }
 
 function wireItemEnhancement(
@@ -357,4 +374,4 @@ function storageArea(): StorageArea {
   };
 }
 
-void bootstrap();
+bootstrap();
