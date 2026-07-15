@@ -4,6 +4,14 @@
 
 const TRADE_MATCHES = ['*://www.pathofexile.com/trade*', '*://pathofexile.com/trade*'];
 
+// web_accessible_resources match patterns must be origin-scoped with a `/*`
+// path — Chromium rejects path-specific patterns (e.g. `/trade*`) here with
+// "Invalid match pattern", even though content_scripts accept them.
+const WEB_ACCESSIBLE_MATCHES = [
+  '*://www.pathofexile.com/*',
+  '*://pathofexile.com/*',
+];
+
 export function buildManifest(target, pkg, {hasContentCss = false} = {}) {
   const contentScript = {
     matches: TRADE_MATCHES,
@@ -19,7 +27,12 @@ export function buildManifest(target, pkg, {hasContentCss = false} = {}) {
     content_scripts: [contentScript],
     permissions: ['storage'],
     host_permissions: ['*://poe.ninja/*'],
-    web_accessible_resources: [{resources: ['images/bookmark-folder/*.png'], matches: TRADE_MATCHES}],
+    web_accessible_resources: [
+      {
+        resources: ['images/bookmark-folder/*.png'],
+        matches: WEB_ACCESSIBLE_MATCHES,
+      },
+    ],
     icons: {16: 'icon16.png', 48: 'icon48.png', 64: 'icon64.png', 128: 'icon128.png'},
   };
 
