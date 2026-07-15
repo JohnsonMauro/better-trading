@@ -6,9 +6,14 @@
 import {escapeRegex} from '../shared/escape-regex';
 
 export function buildStatNeedles(stats: readonly string[]): RegExp[] {
-  return stats.map((stat) => new RegExp(escapeRegex(stat).replace(/#/g, '[+-]?\\d+'), 'i'));
+  return stats.map(
+    (stat) => new RegExp(escapeRegex(stat).replace(/#/g, '[+-]?\\d+'), 'i'),
+  );
 }
 
-export function matchesAnyNeedle(text: string, needles: readonly RegExp[]): boolean {
+export function matchesAnyNeedle(
+  text: string,
+  needles: readonly RegExp[],
+): boolean {
   return needles.some((needle) => needle.test(text));
 }

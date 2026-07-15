@@ -1,7 +1,13 @@
 import {describe, expect, it} from 'vitest';
-import {maximumSocketsWarning, type MaximumSocketsInput} from './maximum-sockets';
+import {
+  maximumSocketsWarning,
+  type MaximumSocketsInput,
+} from './maximum-sockets';
 
-const armor = (ilvl: number | null, socketsCount: number): MaximumSocketsInput => ({type: 'armor', ilvl, socketsCount});
+const armor = (
+  ilvl: number | null,
+  socketsCount: number,
+): MaximumSocketsInput => ({type: 'armor', ilvl, socketsCount});
 
 describe('maximumSocketsWarning', () => {
   it('only applies to PoE1 (version 1)', () => {
@@ -25,7 +31,9 @@ describe('maximumSocketsWarning', () => {
   });
 
   it('ignores non-armor, missing ilvl, and zero sockets', () => {
-    expect(maximumSocketsWarning({type: 'ring', ilvl: 10, socketsCount: 1}, '1')).toBeNull();
+    expect(
+      maximumSocketsWarning({type: 'ring', ilvl: 10, socketsCount: 1}, '1'),
+    ).toBeNull();
     expect(maximumSocketsWarning(armor(null, 1), '1')).toBeNull();
     expect(maximumSocketsWarning(armor(10, 0), '1')).toBeNull();
   });

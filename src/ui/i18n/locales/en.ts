@@ -7,7 +7,8 @@ export const en = {
   'item-results.pinnable.pin': 'Pin',
   'item-results.pinnable.unpin': 'Unpin',
   'item-results.maximum-sockets.warning': 'Max. {maximum} sockets',
-  'item-results.regroup-similars.button': '{count, plural, =0 {} =1 {1 similar result} other {# similar results}}',
+  'item-results.regroup-similars.button':
+    '{count, plural, =0 {} =1 {1 similar result} other {# similar results}}',
 
   'panel.title': 'Better Trading',
   'panel.toggle': 'Toggle Better Trading',
@@ -33,7 +34,8 @@ export const en = {
   'bookmarks.archived-badge': 'Archived',
   'bookmarks.pick-icon': 'Choose an icon',
   'bookmarks.clear-icon': 'No icon',
-  'bookmarks.trade-count': '{count, plural, =0 {no searches} =1 {1 search} other {# searches}}',
+  'bookmarks.trade-count':
+    '{count, plural, =0 {no searches} =1 {1 search} other {# searches}}',
 
   'history.empty': 'No visited searches yet.',
   'history.clear': 'Clear history',

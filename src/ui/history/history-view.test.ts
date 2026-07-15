@@ -1,5 +1,10 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {defineHistoryView, BT_HISTORY_TAG, type BtHistoryView, type HistoryViewDeps} from './history-view';
+import {
+  defineHistoryView,
+  BT_HISTORY_TAG,
+  type BtHistoryView,
+  type HistoryViewDeps,
+} from './history-view';
 import type {HistoryDeps} from '../../application/history/history-use-cases';
 import type {TradeHistoryRepository} from '../../domain/trade-location/trade-history-repository';
 import type {TradeLocationHistoryEntry} from '../../domain/trade-location/trade-location-history';
@@ -34,7 +39,11 @@ function makeDeps(seed: TradeLocationHistoryEntry[]): {
   };
   const opened: TradeLocationHistoryEntry[] = [];
   return {
-    deps: {history, openEntry: (e) => opened.push(e), now: () => Date.parse('2026-07-15T12:00:00Z')},
+    deps: {
+      history,
+      openEntry: (e) => opened.push(e),
+      now: () => Date.parse('2026-07-15T12:00:00Z'),
+    },
     opened,
     repo,
   };
@@ -67,8 +76,12 @@ describe('BtHistoryView', () => {
     const view = mount(deps);
     await view.refresh();
 
-    expect(shadow(view).querySelector('.bt-entry-title')?.textContent).toBe('Rare ring');
-    expect(shadow(view).querySelector('.bt-entry-time')?.textContent).toContain('hour');
+    expect(shadow(view).querySelector('.bt-entry-title')?.textContent).toBe(
+      'Rare ring',
+    );
+    expect(shadow(view).querySelector('.bt-entry-time')?.textContent).toContain(
+      'hour',
+    );
   });
 
   it('opens an entry', async () => {
@@ -86,7 +99,11 @@ describe('BtHistoryView', () => {
     const view = mount(deps);
     await view.refresh();
 
-    shadow(view).querySelector<HTMLButtonElement>('.bt-history-toolbar button')!.click();
-    await vi.waitFor(() => expect(shadow(view).querySelector('.bt-empty')).not.toBeNull());
+    shadow(view)
+      .querySelector<HTMLButtonElement>('.bt-history-toolbar button')!
+      .click();
+    await vi.waitFor(() =>
+      expect(shadow(view).querySelector('.bt-empty')).not.toBeNull(),
+    );
   });
 });

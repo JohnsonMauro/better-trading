@@ -18,7 +18,9 @@ describe('highlightStatFilters', () => {
 
     const mods = el.querySelectorAll('.explicitMod');
     expect(mods[0]?.classList.contains('bt-highlight-stat-filters')).toBe(true);
-    expect(mods[1]?.classList.contains('bt-highlight-stat-filters')).toBe(false);
+    expect(mods[1]?.classList.contains('bt-highlight-stat-filters')).toBe(
+      false,
+    );
   });
 
   it('does nothing with no needles', () => {

@@ -12,7 +12,9 @@ interface PoeNinjaRequest {
 function isPoeNinjaRequest(value: unknown): value is PoeNinjaRequest {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  return candidate.query === 'poe-ninja' && typeof candidate.resource === 'string';
+  return (
+    candidate.query === 'poe-ninja' && typeof candidate.resource === 'string'
+  );
 }
 
 extensionApi.runtime.onMessage.addListener((request, _sender, sendResponse) => {

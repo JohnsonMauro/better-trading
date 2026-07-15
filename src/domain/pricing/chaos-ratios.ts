@@ -14,7 +14,9 @@ export interface PoeNinjaCurrencyPayload {
   lines: PoeNinjaCurrencyLine[];
 }
 
-export function parseChaosRatios(payload: PoeNinjaCurrencyPayload): ChaosRatios {
+export function parseChaosRatios(
+  payload: PoeNinjaCurrencyPayload,
+): ChaosRatios {
   const ratios: Record<string, number> = {};
   for (const line of payload.lines) {
     ratios[slugify(line.currencyTypeName)] = line.chaosEquivalent;

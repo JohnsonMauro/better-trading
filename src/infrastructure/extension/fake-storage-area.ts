@@ -20,7 +20,8 @@ export class FakeStorageArea implements StorageArea {
   }
 
   remove(keys: string | string[]): Promise<void> {
-    for (const key of Array.isArray(keys) ? keys : [keys]) this.data.delete(key);
+    for (const key of Array.isArray(keys) ? keys : [keys])
+      this.data.delete(key);
     return Promise.resolve();
   }
 }

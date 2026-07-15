@@ -18,21 +18,34 @@ interface StoragePayload {
 export class ExtensionStorage {
   constructor(private readonly area: StorageArea) {}
 
-  async getValue<T>(key: string, league: string | null = null): Promise<T | null> {
+  async getValue<T>(
+    key: string,
+    league: string | null = null,
+  ): Promise<T | null> {
     const formatted = this.formatKey(key, league);
     const result = await this.area.get([formatted]);
     const payload = result[formatted] as StoragePayload | undefined;
     if (!payload) return null;
 
-    if (payload.expiresAt && Date.now() > new Date(payload.expiresAt).getTime()) return null;
+    if (payload.expiresAt && Date.now() > new Date(payload.expiresAt).getTime())
+      return null;
     return payload.value as T;
   }
 
-  async setValue(key: string, value: unknown, league: string | null = null): Promise<void> {
+  async setValue(
+    key: string,
+    value: unknown,
+    league: string | null = null,
+  ): Promise<void> {
     await this.write(key, league, {value, expiresAt: null});
   }
 
-  async setEphemeralValue(key: string, value: unknown, ttlMs: number, league: string | null = null): Promise<void> {
+  async setEphemeralValue(
+    key: string,
+    value: unknown,
+    ttlMs: number,
+    league: string | null = null,
+  ): Promise<void> {
     const expiresAt = new Date(Date.now() + ttlMs).toUTCString();
     await this.write(key, league, {value, expiresAt});
   }
@@ -41,7 +54,11 @@ export class ExtensionStorage {
     await this.area.remove(this.formatKey(key, league));
   }
 
-  private async write(key: string, league: string | null, payload: StoragePayload): Promise<void> {
+  private async write(
+    key: string,
+    league: string | null,
+    payload: StoragePayload,
+  ): Promise<void> {
     await this.area.set({[this.formatKey(key, league)]: payload});
   }
 

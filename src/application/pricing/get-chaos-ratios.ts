@@ -2,7 +2,10 @@
 // Mirrors the legacy PoeNinja.fetchChaosRatiosFor caching behaviour.
 
 import type {ChaosRatios} from '../../domain/pricing/chaos-ratios';
-import type {PricingRepository, RatiosCache} from '../../domain/pricing/pricing-repository';
+import type {
+  PricingRepository,
+  RatiosCache,
+} from '../../domain/pricing/pricing-repository';
 
 export const RATIOS_TTL_MS = 3_600_000; // 1 hour
 
@@ -11,7 +14,10 @@ export interface PricingDeps {
   readonly cache: RatiosCache;
 }
 
-export async function getChaosRatios(deps: PricingDeps, league: string): Promise<ChaosRatios> {
+export async function getChaosRatios(
+  deps: PricingDeps,
+  league: string,
+): Promise<ChaosRatios> {
   const cached = await deps.cache.read(league);
   if (cached) return cached;
 

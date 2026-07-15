@@ -7,7 +7,10 @@
 
 export type MessageParams = Record<string, string | number>;
 
-export function formatMessage(template: string, params: MessageParams = {}): string {
+export function formatMessage(
+  template: string,
+  params: MessageParams = {},
+): string {
   let out = '';
   let i = 0;
 
@@ -27,7 +30,10 @@ export function formatMessage(template: string, params: MessageParams = {}): str
 
 // Reads a `{...}` block starting at `open`, honouring nested braces. Returns the
 // inner text and the index just past the matching `}`.
-function readBraceBlock(template: string, open: number): {body: string; end: number} {
+function readBraceBlock(
+  template: string,
+  open: number,
+): {body: string; end: number} {
   let depth = 0;
   for (let i = open; i < template.length; i += 1) {
     if (template[i] === '{') depth += 1;
@@ -45,7 +51,12 @@ function renderPlaceholder(body: string, params: MessageParams): string {
   if (pluralMatch && pluralMatch[1] !== undefined) {
     const argName = pluralMatch[1];
     const value = Number(params[argName] ?? 0);
-    return renderPlural(body.slice(pluralMatch[0].length), argName, value, params);
+    return renderPlural(
+      body.slice(pluralMatch[0].length),
+      argName,
+      value,
+      params,
+    );
   }
 
   const name = body.trim();
@@ -53,12 +64,20 @@ function renderPlaceholder(body: string, params: MessageParams): string {
   return value === undefined ? '' : String(value);
 }
 
-function renderPlural(branchesSrc: string, argName: string, value: number, params: MessageParams): string {
+function renderPlural(
+  branchesSrc: string,
+  argName: string,
+  value: number,
+  params: MessageParams,
+): string {
   const branches = parseBranches(branchesSrc);
   const exact = branches.get(`=${value}`);
   const chosen = exact ?? branches.get('other') ?? '';
 
-  return formatMessage(chosen.replace(/#/g, String(value)), {...params, [argName]: value});
+  return formatMessage(chosen.replace(/#/g, String(value)), {
+    ...params,
+    [argName]: value,
+  });
 }
 
 // Parses a run of `selector {text}` pairs into a selector → text map.

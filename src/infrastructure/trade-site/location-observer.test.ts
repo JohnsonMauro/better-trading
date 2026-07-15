@@ -10,7 +10,8 @@ class FakeWindow {
   private readonly handlers: Record<string, Array<() => void>> = {};
   readonly document = {hasFocus: (): boolean => this.focused};
 
-  setTimeout = (fn: () => void, ms: number): number => globalThis.setTimeout(fn, ms);
+  setTimeout = (fn: () => void, ms: number): number =>
+    globalThis.setTimeout(fn, ms);
   clearTimeout = (id: number): void => globalThis.clearTimeout(id);
 
   addEventListener = (type: string, fn: () => void): void => {
@@ -25,7 +26,10 @@ class FakeWindow {
 }
 
 function makeObserver(win: FakeWindow) {
-  return new TradeLocationObserver({window: win as unknown as Window, pollIntervalMs: 500});
+  return new TradeLocationObserver({
+    window: win as unknown as Window,
+    pollIntervalMs: 500,
+  });
 }
 
 afterEach(() => {
@@ -35,9 +39,15 @@ afterEach(() => {
 describe('TradeLocationObserver', () => {
   it('parses the current location on construction', () => {
     const win = new FakeWindow();
-    win.location.href = 'https://www.pathofexile.com/trade/search/Standard/abc123';
+    win.location.href =
+      'https://www.pathofexile.com/trade/search/Standard/abc123';
 
-    expect(makeObserver(win).location).toEqual({game: 'poe1', type: 'search', league: 'Standard', slug: 'abc123'});
+    expect(makeObserver(win).location).toEqual({
+      game: 'poe1',
+      type: 'search',
+      league: 'Standard',
+      slug: 'abc123',
+    });
   });
 
   it('emits previous and current when the URL changes on check', () => {
@@ -52,8 +62,18 @@ describe('TradeLocationObserver', () => {
     observer.check();
 
     expect(changes).toHaveLength(1);
-    expect(changes[0]?.previous).toEqual({game: 'poe1', type: 'search', league: 'Standard', slug: null});
-    expect(changes[0]?.current).toEqual({game: 'poe2', type: 'exchange', league: 'Hardcore', slug: null});
+    expect(changes[0]?.previous).toEqual({
+      game: 'poe1',
+      type: 'search',
+      league: 'Standard',
+      slug: null,
+    });
+    expect(changes[0]?.current).toEqual({
+      game: 'poe2',
+      type: 'exchange',
+      league: 'Hardcore',
+      slug: null,
+    });
     expect(observer.location).toEqual(changes[0]?.current);
   });
 
@@ -65,7 +85,8 @@ describe('TradeLocationObserver', () => {
     const listener = vi.fn();
     observer.subscribe(listener);
     observer.check();
-    win.location.href = 'https://www.pathofexile.com/trade/search/Standard/abc?ignored=1';
+    win.location.href =
+      'https://www.pathofexile.com/trade/search/Standard/abc?ignored=1';
     observer.check();
 
     expect(listener).not.toHaveBeenCalled();
@@ -110,7 +131,8 @@ describe('TradeLocationObserver', () => {
     observer.subscribe(listener);
 
     observer.connect();
-    win.location.href = 'https://www.pathofexile.com/trade/search/Standard/found';
+    win.location.href =
+      'https://www.pathofexile.com/trade/search/Standard/found';
     vi.advanceTimersByTime(500);
 
     expect(listener).toHaveBeenCalledTimes(1);
@@ -149,7 +171,8 @@ describe('TradeLocationObserver', () => {
     observer.connect();
 
     win.dispatch('blur');
-    win.location.href = 'https://www.pathofexile.com/trade/search/Standard/late';
+    win.location.href =
+      'https://www.pathofexile.com/trade/search/Standard/late';
     vi.advanceTimersByTime(2000);
     expect(listener).not.toHaveBeenCalled();
 

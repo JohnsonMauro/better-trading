@@ -25,14 +25,20 @@ export interface ItemDecorations {
   readonly maximumSockets: number | null;
 }
 
-export function enhanceItem(item: ParsedItem, context: EnhanceContext): ItemDecorations {
+export function enhanceItem(
+  item: ParsedItem,
+  context: EnhanceContext,
+): ItemDecorations {
   return {
     pricingBadges: computePricingBadges(item, context.ratios),
     maximumSockets: maximumSocketsWarning(item, context.version),
   };
 }
 
-function computePricingBadges(item: ParsedItem, ratios: ChaosRatios): readonly PricingBadge[] {
+function computePricingBadges(
+  item: ParsedItem,
+  ratios: ChaosRatios,
+): readonly PricingBadge[] {
   const {currencySlug, value} = item.price;
   if (currencySlug === null || value === null) return [];
 

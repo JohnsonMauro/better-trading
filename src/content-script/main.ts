@@ -18,7 +18,10 @@ import {systemClock} from '../infrastructure/extension/default-clock';
 import {defaultIdGenerator} from '../infrastructure/extension/default-id-generator';
 import {TradeLocationObserver} from '../infrastructure/trade-site/location-observer';
 import {ResultObserver} from '../infrastructure/trade-site/result-observer';
-import {recommendTitle, scrapeStats} from '../infrastructure/trade-site/search-panel-scraper';
+import {
+  recommendTitle,
+  scrapeStats,
+} from '../infrastructure/trade-site/search-panel-scraper';
 
 import type {BookmarksDeps} from '../application/bookmarks/deps';
 import {getChaosRatios} from '../application/pricing/get-chaos-ratios';
@@ -38,9 +41,21 @@ import {highlightStatFilters} from '../ui/item-results/highlight-stat-filters';
 import {regroupSimilar} from '../ui/item-results/regroup-similars';
 import {t} from '../ui/i18n/t';
 import {mountUi} from '../ui/host';
-import {defineBookmarksView, BT_BOOKMARKS_TAG, type BookmarksView} from '../ui/bookmarks/bookmarks-view';
-import {defineHistoryView, BT_HISTORY_TAG, type BtHistoryView} from '../ui/history/history-view';
-import {defineChangelogBanner, BT_CHANGELOG_TAG, type BtChangelogBanner} from '../ui/changelog/changelog-banner';
+import {
+  defineBookmarksView,
+  BT_BOOKMARKS_TAG,
+  type BookmarksView,
+} from '../ui/bookmarks/bookmarks-view';
+import {
+  defineHistoryView,
+  BT_HISTORY_TAG,
+  type BtHistoryView,
+} from '../ui/history/history-view';
+import {
+  defineChangelogBanner,
+  BT_CHANGELOG_TAG,
+  type BtChangelogBanner,
+} from '../ui/changelog/changelog-banner';
 import {currentChangelog} from '../ui/changelog/changelog-data.generated';
 
 function bootstrap(): void {
@@ -54,7 +69,10 @@ function bootstrap(): void {
   document.documentElement.dataset.betterTrading = 'active';
 }
 
-function wireItemEnhancement(storage: ExtensionStorage, location: TradeLocationObserver): void {
+function wireItemEnhancement(
+  storage: ExtensionStorage,
+  location: TradeLocationObserver,
+): void {
   const pricing: PricingDeps = {
     source: new MessagingPricingRepository(sendRuntimeMessage),
     cache: new StorageRatiosCache(storage),
@@ -90,13 +108,18 @@ function wireItemEnhancement(storage: ExtensionStorage, location: TradeLocationO
 
     statNeedles ??= buildStatNeedles(scrapeStats());
     highlightStatFilters(row, statNeedles);
-    regroupSimilar(row, (count) => t('item-results.regroup-similars.button', {count}));
+    regroupSimilar(row, (count) =>
+      t('item-results.regroup-similars.button', {count}),
+    );
   });
 
   results.connect();
 }
 
-function wirePanel(storage: ExtensionStorage, location: TradeLocationObserver): void {
+function wirePanel(
+  storage: ExtensionStorage,
+  location: TradeLocationObserver,
+): void {
   const bookmarks: BookmarksDeps = {
     repository: new StorageBookmarksRepository(storage, defaultIdGenerator),
     clock: systemClock,
@@ -104,13 +127,17 @@ function wirePanel(storage: ExtensionStorage, location: TradeLocationObserver): 
   };
 
   defineBookmarksView();
-  const bookmarksView = document.createElement(BT_BOOKMARKS_TAG) as BookmarksView;
+  const bookmarksView = document.createElement(
+    BT_BOOKMARKS_TAG,
+  ) as BookmarksView;
   bookmarksView.configure({
     bookmarks,
     getCurrentLocation: () => currentSavedLocation(location),
     openLocation: (saved) => openSavedLocation(saved, location),
-    defaultVersion: () => (location.location ? gameToVersion(location.location.game) : '1'),
-    iconUrl: (icon) => extensionApi.runtime.getURL(`images/bookmark-folder/${icon}.png`),
+    defaultVersion: () =>
+      location.location ? gameToVersion(location.location.game) : '1',
+    iconUrl: (icon) =>
+      extensionApi.runtime.getURL(`images/bookmark-folder/${icon}.png`),
   });
 
   const history: HistoryDeps = {
@@ -124,7 +151,11 @@ function wirePanel(storage: ExtensionStorage, location: TradeLocationObserver): 
   historyView.configure({
     history,
     openEntry: (entry) =>
-      openSavedLocation({version: entry.version, type: entry.type, slug: entry.slug}, location, entry.league),
+      openSavedLocation(
+        {version: entry.version, type: entry.type, slug: entry.slug},
+        location,
+        entry.league,
+      ),
     now: () => Date.now(),
   });
 
@@ -133,14 +164,23 @@ function wirePanel(storage: ExtensionStorage, location: TradeLocationObserver): 
     if (!current) return;
     void recordVisit(
       history,
-      {version: gameToVersion(current.game), type: current.type, league: current.league, slug: current.slug ?? ''},
+      {
+        version: gameToVersion(current.game),
+        type: current.type,
+        league: current.league,
+        slug: current.slug ?? '',
+      },
       recommendTitle(),
     ).then(() => historyView.refresh());
   });
 
   mountUi(
     [
-      {id: 'bookmarks', labelKey: 'panel.tabs.bookmarks', element: bookmarksView},
+      {
+        id: 'bookmarks',
+        labelKey: 'panel.tabs.bookmarks',
+        element: bookmarksView,
+      },
       {id: 'history', labelKey: 'panel.tabs.history', element: historyView},
     ],
     {banner: buildChangelogBanner(storage)},
@@ -154,7 +194,8 @@ function buildChangelogBanner(storage: ExtensionStorage): BtChangelogBanner {
   const banner = document.createElement(BT_CHANGELOG_TAG) as BtChangelogBanner;
   void banner.configure({
     changelog: currentChangelog,
-    isDismissed: async (slug) => (await storage.getValue<string>(DISMISSED_CHANGELOG_KEY)) === slug,
+    isDismissed: async (slug) =>
+      (await storage.getValue<string>(DISMISSED_CHANGELOG_KEY)) === slug,
     dismiss: (slug) => storage.setValue(DISMISSED_CHANGELOG_KEY, slug),
   });
   return banner;
@@ -162,14 +203,24 @@ function buildChangelogBanner(storage: ExtensionStorage): BtChangelogBanner {
 
 // A saveable location needs a concrete slug (a run search), matching what the
 // legacy app persisted. Exchange views without a slug are not saveable.
-function currentSavedLocation(location: TradeLocationObserver): SavedTradeLocation | null {
+function currentSavedLocation(
+  location: TradeLocationObserver,
+): SavedTradeLocation | null {
   const current = location.location;
   if (!current || current.slug === null) return null;
 
-  return {version: gameToVersion(current.game), type: current.type, slug: current.slug};
+  return {
+    version: gameToVersion(current.game),
+    type: current.type,
+    slug: current.slug,
+  };
 }
 
-function openSavedLocation(saved: SavedTradeLocation, location: TradeLocationObserver, leagueOverride?: string): void {
+function openSavedLocation(
+  saved: SavedTradeLocation,
+  location: TradeLocationObserver,
+  leagueOverride?: string,
+): void {
   // History entries carry their own league; saved bookmarks reuse the league
   // the user is currently browsing. Fall back to Standard when unknown.
   const league = leagueOverride ?? location.location?.league ?? 'Standard';

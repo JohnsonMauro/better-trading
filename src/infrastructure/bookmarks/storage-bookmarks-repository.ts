@@ -5,7 +5,10 @@
 
 import type {BookmarksRepository} from '../../domain/bookmarks/bookmarks-repository';
 import type {BookmarkFolder} from '../../domain/bookmarks/bookmark-folder';
-import type {Bookmark, SavedTradeLocation} from '../../domain/bookmarks/bookmark';
+import type {
+  Bookmark,
+  SavedTradeLocation,
+} from '../../domain/bookmarks/bookmark';
 import {isFolderIcon} from '../../domain/bookmarks/folder-icon';
 import type {TradeSiteVersion} from '../../domain/trade-location/trade-site-version';
 import type {IdGenerator} from '../../domain/shared/id-generator';
@@ -36,7 +39,8 @@ export class StorageBookmarksRepository implements BookmarksRepository {
   ) {}
 
   async findAllFolders(): Promise<BookmarkFolder[]> {
-    const persisted = await this.storage.getValue<PersistedFolder[]>(FOLDERS_KEY);
+    const persisted =
+      await this.storage.getValue<PersistedFolder[]>(FOLDERS_KEY);
     return (persisted ?? []).map((folder) => this.toFolder(folder));
   }
 
@@ -45,17 +49,24 @@ export class StorageBookmarksRepository implements BookmarksRepository {
   }
 
   async findBookmarks(folderId: string): Promise<Bookmark[]> {
-    const persisted = await this.storage.getValue<PersistedTrade[]>(this.tradesKey(folderId));
+    const persisted = await this.storage.getValue<PersistedTrade[]>(
+      this.tradesKey(folderId),
+    );
     return (persisted ?? []).map((trade) => this.toBookmark(trade));
   }
 
-  async saveBookmarks(folderId: string, bookmarks: readonly Bookmark[]): Promise<void> {
+  async saveBookmarks(
+    folderId: string,
+    bookmarks: readonly Bookmark[],
+  ): Promise<void> {
     await this.storage.setValue(this.tradesKey(folderId), bookmarks);
   }
 
   async deleteFolder(folderId: string): Promise<void> {
     const folders = await this.findAllFolders();
-    await this.saveAllFolders(folders.filter((folder) => folder.id !== folderId));
+    await this.saveAllFolders(
+      folders.filter((folder) => folder.id !== folderId),
+    );
     await this.storage.deleteValue(this.tradesKey(folderId));
   }
 
@@ -68,7 +79,10 @@ export class StorageBookmarksRepository implements BookmarksRepository {
       id: folder.id ?? this.idGenerator.generate(),
       title: folder.title ?? '',
       version: folder.version ?? '1',
-      icon: typeof folder.icon === 'string' && isFolderIcon(folder.icon) ? folder.icon : null,
+      icon:
+        typeof folder.icon === 'string' && isFolderIcon(folder.icon)
+          ? folder.icon
+          : null,
       archivedAt: folder.archivedAt ?? null,
     };
   }

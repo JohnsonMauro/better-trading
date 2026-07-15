@@ -29,11 +29,17 @@ export function createFolder(params: {
   };
 }
 
-export function renameFolder(folder: BookmarkFolder, title: string): BookmarkFolder {
+export function renameFolder(
+  folder: BookmarkFolder,
+  title: string,
+): BookmarkFolder {
   return {...folder, title};
 }
 
-export function setFolderIcon(folder: BookmarkFolder, icon: FolderIcon | null): BookmarkFolder {
+export function setFolderIcon(
+  folder: BookmarkFolder,
+  icon: FolderIcon | null,
+): BookmarkFolder {
   return {...folder, icon};
 }
 
@@ -41,6 +47,12 @@ export function isArchived(folder: BookmarkFolder): boolean {
   return folder.archivedAt !== null;
 }
 
-export function toggleArchive(folder: BookmarkFolder, clock: Clock): BookmarkFolder {
-  return {...folder, archivedAt: isArchived(folder) ? null : clock.nowUtcString()};
+export function toggleArchive(
+  folder: BookmarkFolder,
+  clock: Clock,
+): BookmarkFolder {
+  return {
+    ...folder,
+    archivedAt: isArchived(folder) ? null : clock.nowUtcString(),
+  };
 }

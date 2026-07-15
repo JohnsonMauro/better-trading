@@ -56,7 +56,8 @@ describe('ResultObserver', () => {
   });
 
   it('enhances rows appended after connect (via MutationObserver)', async () => {
-    document.body.innerHTML = '<div id="trade"></div><div class="resultset"></div>';
+    document.body.innerHTML =
+      '<div id="trade"></div><div class="resultset"></div>';
     const handler = vi.fn();
     const observer = new ResultObserver(handler);
     expect(observer.connect()).toBe(true);

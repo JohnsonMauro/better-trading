@@ -1,5 +1,9 @@
 import {describe, expect, it} from 'vitest';
-import {getChaosRatios, RATIOS_TTL_MS, type PricingDeps} from './get-chaos-ratios';
+import {
+  getChaosRatios,
+  RATIOS_TTL_MS,
+  type PricingDeps,
+} from './get-chaos-ratios';
 import type {ChaosRatios} from '../../domain/pricing/chaos-ratios';
 
 const RATIOS: ChaosRatios = {'divine-orb': 200};
@@ -14,7 +18,10 @@ describe('getChaosRatios', () => {
           return Promise.resolve({});
         },
       },
-      cache: {read: () => Promise.resolve(RATIOS), write: () => Promise.resolve()},
+      cache: {
+        read: () => Promise.resolve(RATIOS),
+        write: () => Promise.resolve(),
+      },
     };
 
     expect(await getChaosRatios(deps, 'Standard')).toBe(RATIOS);

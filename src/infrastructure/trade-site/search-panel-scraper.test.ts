@@ -1,7 +1,11 @@
 import {afterEach, describe, expect, it} from 'vitest';
 import {recommendTitle} from './search-panel-scraper';
 
-function setForm(opts: {name?: string; category?: string; rarity?: string}): void {
+function setForm(opts: {
+  name?: string;
+  category?: string;
+  rarity?: string;
+}): void {
   document.body.innerHTML = `
     <div class="search-panel"><div class="search-bar"><div class="search-left">
       <input value="${opts.name ?? ''}">

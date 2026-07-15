@@ -16,9 +16,15 @@ export type ItemType =
   | 'unknown';
 
 export interface ParsedItem {
-  readonly price: {readonly currencySlug: string | null; readonly value: number | null};
+  readonly price: {
+    readonly currencySlug: string | null;
+    readonly value: number | null;
+  };
   readonly socketsCount: number;
   readonly type: ItemType;
   readonly ilvl: number | null;
-  readonly seller: {readonly accountName: string | null; readonly characterName: string | null};
+  readonly seller: {
+    readonly accountName: string | null;
+    readonly characterName: string | null;
+  };
 }

@@ -39,17 +39,27 @@ export async function saveBookmark(
     };
     await deps.repository.saveBookmarks(
       folderId,
-      bookmarks.map((bookmark) => (bookmark.id === params.id ? updated : bookmark)),
+      bookmarks.map((bookmark) =>
+        bookmark.id === params.id ? updated : bookmark,
+      ),
     );
     return updated;
   }
 
-  const created = createBookmark({id: deps.idGenerator.generate(), title: params.title, location: params.location});
+  const created = createBookmark({
+    id: deps.idGenerator.generate(),
+    title: params.title,
+    location: params.location,
+  });
   await deps.repository.saveBookmarks(folderId, [...bookmarks, created]);
   return created;
 }
 
-export async function deleteBookmark(deps: BookmarksDeps, folderId: string, bookmarkId: string): Promise<void> {
+export async function deleteBookmark(
+  deps: BookmarksDeps,
+  folderId: string,
+  bookmarkId: string,
+): Promise<void> {
   const bookmarks = await deps.repository.findBookmarks(folderId);
   await deps.repository.saveBookmarks(
     folderId,
@@ -63,7 +73,10 @@ export async function reorderBookmarks(
   orderedBookmarkIds: readonly string[],
 ): Promise<void> {
   const bookmarks = await deps.repository.findBookmarks(folderId);
-  await deps.repository.saveBookmarks(folderId, reorderById(bookmarks, orderedBookmarkIds));
+  await deps.repository.saveBookmarks(
+    folderId,
+    reorderById(bookmarks, orderedBookmarkIds),
+  );
 }
 
 export async function toggleBookmarkCompletion(
@@ -78,7 +91,9 @@ export async function toggleBookmarkCompletion(
   const toggled = toggleCompletion(target, deps.clock);
   await deps.repository.saveBookmarks(
     folderId,
-    bookmarks.map((bookmark) => (bookmark.id === bookmarkId ? toggled : bookmark)),
+    bookmarks.map((bookmark) =>
+      bookmark.id === bookmarkId ? toggled : bookmark,
+    ),
   );
   return toggled;
 }
@@ -91,7 +106,10 @@ export async function findBookmarkByLocation(
 ): Promise<BookmarkMatch | null> {
   const folders = await deps.repository.findAllFolders();
   const perFolder = await Promise.all(
-    folders.map(async (folder) => ({folder, bookmarks: await deps.repository.findBookmarks(folder.id)})),
+    folders.map(async (folder) => ({
+      folder,
+      bookmarks: await deps.repository.findBookmarks(folder.id),
+    })),
   );
 
   const matches: BookmarkMatch[] = [];
@@ -109,7 +127,9 @@ export async function findBookmarkByLocation(
 
   if (matches.length === 0) return null;
 
-  const unarchived = matches.filter((match) => match.folder.archivedAt === null);
+  const unarchived = matches.filter(
+    (match) => match.folder.archivedAt === null,
+  );
   const pool = unarchived.length > 0 ? unarchived : matches;
   pool.sort((a, b) => a.bookmark.title.localeCompare(b.bookmark.title));
   return pool[0] ?? null;

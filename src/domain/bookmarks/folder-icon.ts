@@ -51,24 +51,64 @@ const CATALOG = [
   // ── PoE2 ascendancies ──
   {id: 'poe2-titan', version: '2', kind: 'ascendancy', class: 'warrior'},
   {id: 'poe2-warbringer', version: '2', kind: 'ascendancy', class: 'warrior'},
-  {id: 'poe2-smith-of-kitava', version: '2', kind: 'ascendancy', class: 'warrior'},
+  {
+    id: 'poe2-smith-of-kitava',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'warrior',
+  },
   {id: 'poe2-infernalist', version: '2', kind: 'ascendancy', class: 'witch'},
   {id: 'poe2-blood-mage', version: '2', kind: 'ascendancy', class: 'witch'},
   {id: 'poe2-lich', version: '2', kind: 'ascendancy', class: 'witch'},
   {id: 'poe2-deadeye', version: '2', kind: 'ascendancy', class: 'ranger'},
   {id: 'poe2-pathfinder', version: '2', kind: 'ascendancy', class: 'ranger'},
-  {id: 'poe2-chronomancer', version: '2', kind: 'ascendancy', class: 'sorceress'},
-  {id: 'poe2-stormweaver', version: '2', kind: 'ascendancy', class: 'sorceress'},
-  {id: 'poe2-disciple-of-Varashta', version: '2', kind: 'ascendancy', class: 'sorceress'},
-  {id: 'poe2-witch-hunter', version: '2', kind: 'ascendancy', class: 'mercenary'},
-  {id: 'poe2-gemling-legionnaire', version: '2', kind: 'ascendancy', class: 'mercenary'},
+  {
+    id: 'poe2-chronomancer',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'sorceress',
+  },
+  {
+    id: 'poe2-stormweaver',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'sorceress',
+  },
+  {
+    id: 'poe2-disciple-of-Varashta',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'sorceress',
+  },
+  {
+    id: 'poe2-witch-hunter',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'mercenary',
+  },
+  {
+    id: 'poe2-gemling-legionnaire',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'mercenary',
+  },
   {id: 'poe2-tactician', version: '2', kind: 'ascendancy', class: 'mercenary'},
   {id: 'poe2-invoker', version: '2', kind: 'ascendancy', class: 'monk'},
-  {id: 'poe2-acolyte-of-chayula', version: '2', kind: 'ascendancy', class: 'monk'},
+  {
+    id: 'poe2-acolyte-of-chayula',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'monk',
+  },
   {id: 'poe-2-martial-artist', version: '2', kind: 'ascendancy', class: 'monk'},
   {id: 'poe2-ritualist', version: '2', kind: 'ascendancy', class: 'huntress'},
   {id: 'poe2-amazon', version: '2', kind: 'ascendancy', class: 'huntress'},
-  {id: 'poe2-spirit-walker', version: '2', kind: 'ascendancy', class: 'huntress'},
+  {
+    id: 'poe2-spirit-walker',
+    version: '2',
+    kind: 'ascendancy',
+    class: 'huntress',
+  },
   // ── PoE2 currency ──
   {id: 'poe2-alchemy', version: '2', kind: 'currency', class: null},
   {id: 'poe2-annul', version: '2', kind: 'currency', class: null},
@@ -104,6 +144,8 @@ export function isFolderIcon(value: string): value is FolderIcon {
   return ICON_IDS.has(value);
 }
 
-export function folderIconsForVersion(version: TradeSiteVersion): readonly FolderIconEntry[] {
+export function folderIconsForVersion(
+  version: TradeSiteVersion,
+): readonly FolderIconEntry[] {
   return CATALOG.filter((icon) => icon.version === version);
 }

@@ -9,7 +9,10 @@
 import type {ParsedItem} from '../../domain/item-results/item';
 import {parseItemElement} from './item-element';
 
-export type ItemRowHandler = (row: HTMLElement, item: ParsedItem) => void | Promise<void>;
+export type ItemRowHandler = (
+  row: HTMLElement,
+  item: ParsedItem,
+) => void | Promise<void>;
 
 export interface ResultObserverOptions {
   readonly document?: Document;
@@ -57,7 +60,9 @@ export class ResultObserver {
     if (this.running) return;
     this.running = true;
     try {
-      const rows = Array.from(this.document.querySelectorAll<HTMLElement>(ROW_SELECTOR));
+      const rows = Array.from(
+        this.document.querySelectorAll<HTMLElement>(ROW_SELECTOR),
+      );
       if (rows.length === 0) return;
       // Exchange (bulk) results use a different layout the item enhancers don't
       // apply to; the legacy code skipped the whole batch on this signal.

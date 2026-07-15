@@ -14,7 +14,11 @@ export class StorageRatiosCache implements RatiosCache {
     return this.storage.getValue<ChaosRatios>(CACHE_KEY, league);
   }
 
-  async write(league: string, ratios: ChaosRatios, ttlMs: number): Promise<void> {
+  async write(
+    league: string,
+    ratios: ChaosRatios,
+    ttlMs: number,
+  ): Promise<void> {
     await this.storage.setEphemeralValue(CACHE_KEY, ratios, ttlMs, league);
   }
 }

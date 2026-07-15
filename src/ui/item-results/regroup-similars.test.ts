@@ -4,7 +4,12 @@ import {regroupSimilar} from './regroup-similars';
 const label = (count: number): string => `${count} similar results`;
 
 // Builds a result row with the fields the hash is derived from.
-function makeRow(id: string, seller: string, item: string, price: string): HTMLElement {
+function makeRow(
+  id: string,
+  seller: string,
+  item: string,
+  price: string,
+): HTMLElement {
   const row = document.createElement('div');
   row.className = 'row';
   row.dataset.id = id;
@@ -71,7 +76,8 @@ describe('regroupSimilar', () => {
     resultset(rows);
     enhanceAll(rows);
 
-    const button = rows[0]!.querySelector<HTMLButtonElement>('.bt-group-button')!;
+    const button =
+      rows[0]!.querySelector<HTMLButtonElement>('.bt-group-button')!;
     expect(button.textContent).toBe('2 similar results');
 
     button.click(); // reveal

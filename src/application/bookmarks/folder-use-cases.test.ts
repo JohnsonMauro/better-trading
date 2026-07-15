@@ -1,7 +1,16 @@
 import {beforeEach, describe, expect, it} from 'vitest';
-import {createFolder, deleteFolder, reorderFolders, toggleFolderArchive, updateFolder} from './folder-use-cases';
+import {
+  createFolder,
+  deleteFolder,
+  reorderFolders,
+  toggleFolderArchive,
+  updateFolder,
+} from './folder-use-cases';
 import {InMemoryBookmarksRepository} from './in-memory-bookmarks-repository';
-import {renameFolder, createFolder as makeFolder} from '../../domain/bookmarks/bookmark-folder';
+import {
+  renameFolder,
+  createFolder as makeFolder,
+} from '../../domain/bookmarks/bookmark-folder';
 import type {BookmarksDeps} from './deps';
 
 const FIXED_TIME = 'Mon, 14 Jul 2026 22:00:00 GMT';
@@ -42,7 +51,12 @@ describe('folder use-cases', () => {
   it('deletes a folder and its bookmarks', async () => {
     const folder = await createFolder(deps, {title: 'x', version: '1'});
     await repo.saveBookmarks(folder.id, [
-      {id: 'b1', title: 't', location: {version: '1', type: 's', slug: 'z'}, completedAt: null},
+      {
+        id: 'b1',
+        title: 't',
+        location: {version: '1', type: 's', slug: 'z'},
+        completedAt: null,
+      },
     ]);
 
     await deleteFolder(deps, folder.id);
@@ -57,7 +71,10 @@ describe('folder use-cases', () => {
 
     await reorderFolders(deps, [b.id, a.id]);
 
-    expect((await repo.findAllFolders()).map((f) => f.id)).toEqual([b.id, a.id]);
+    expect((await repo.findAllFolders()).map((f) => f.id)).toEqual([
+      b.id,
+      a.id,
+    ]);
   });
 
   it('archives with a timestamp and moves the folder to the end', async () => {
@@ -67,12 +84,17 @@ describe('folder use-cases', () => {
     const archived = await toggleFolderArchive(deps, a.id);
 
     expect(archived?.archivedAt).toBe(FIXED_TIME);
-    expect((await repo.findAllFolders()).map((f) => f.id)).toEqual([b.id, a.id]);
+    expect((await repo.findAllFolders()).map((f) => f.id)).toEqual([
+      b.id,
+      a.id,
+    ]);
   });
 
   it('unarchives on the second toggle', async () => {
     const seeded = makeFolder({id: 'f1', title: 'a', version: '1'});
-    repo = new InMemoryBookmarksRepository({folders: [{...seeded, archivedAt: FIXED_TIME}]});
+    repo = new InMemoryBookmarksRepository({
+      folders: [{...seeded, archivedAt: FIXED_TIME}],
+    });
     deps = makeDeps(repo);
 
     const result = await toggleFolderArchive(deps, 'f1');

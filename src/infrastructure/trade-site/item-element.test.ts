@@ -48,9 +48,15 @@ describe('parseItemElement', () => {
         `<div class="row"><div class="icon"><img src="https://web.poecdn.com/image/Art/2DItems/${path}/x.png"></div></div>`,
       );
 
-    expect(parseItemElement(withIcon('Armours/BodyArmours')).type).toBe('armor');
-    expect(parseItemElement(withIcon('Weapons/OneHandWeapons')).type).toBe('one-hand-weapon');
-    expect(parseItemElement(withIcon('Weapons/TwoHandWeapons')).type).toBe('two-hand-weapon');
+    expect(parseItemElement(withIcon('Armours/BodyArmours')).type).toBe(
+      'armor',
+    );
+    expect(parseItemElement(withIcon('Weapons/OneHandWeapons')).type).toBe(
+      'one-hand-weapon',
+    );
+    expect(parseItemElement(withIcon('Weapons/TwoHandWeapons')).type).toBe(
+      'two-hand-weapon',
+    );
     expect(parseItemElement(withIcon('Belts')).type).toBe('belt');
   });
 

@@ -51,7 +51,10 @@ export class BtPanel extends BtElement {
 
   setViews(views: readonly PanelView[]): void {
     this.views = views;
-    if (this.activeId === null || !views.some((view) => view.id === this.activeId)) {
+    if (
+      this.activeId === null ||
+      !views.some((view) => view.id === this.activeId)
+    ) {
       this.activeId = views[0]?.id ?? null;
     }
     if (this.isConnected) this.rerender();
@@ -115,5 +118,6 @@ export class BtPanel extends BtElement {
 export const BT_PANEL_TAG = 'bt-panel';
 
 export function defineBtPanel(): void {
-  if (!customElements.get(BT_PANEL_TAG)) customElements.define(BT_PANEL_TAG, BtPanel);
+  if (!customElements.get(BT_PANEL_TAG))
+    customElements.define(BT_PANEL_TAG, BtPanel);
 }

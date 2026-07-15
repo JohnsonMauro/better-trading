@@ -7,5 +7,7 @@ const RADIX = 36;
 const RANDOM_SKIP = 2; // drop the leading "0." from Math.random().toString(36)
 
 export const defaultIdGenerator: IdGenerator = {
-  generate: () => Math.random().toString(RADIX).substring(RANDOM_SKIP) + Date.now().toString(RADIX),
+  generate: () =>
+    Math.random().toString(RADIX).substring(RANDOM_SKIP) +
+    Date.now().toString(RADIX),
 };

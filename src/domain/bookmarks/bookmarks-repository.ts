@@ -11,7 +11,10 @@ export interface BookmarksRepository {
   saveAllFolders(folders: readonly BookmarkFolder[]): Promise<void>;
 
   findBookmarks(folderId: string): Promise<Bookmark[]>;
-  saveBookmarks(folderId: string, bookmarks: readonly Bookmark[]): Promise<void>;
+  saveBookmarks(
+    folderId: string,
+    bookmarks: readonly Bookmark[],
+  ): Promise<void>;
 
   // Removes the folder from the folder list AND its per-folder trades.
   deleteFolder(folderId: string): Promise<void>;

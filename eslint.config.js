@@ -36,6 +36,7 @@ export default tseslint.config(
       'coverage/**',
       'node_modules/**',
       'eslint.config.js',
+      'prettier.config.mjs',
       'vitest.config.ts',
       // build-time generated sources
       'src/**/*.generated.ts',

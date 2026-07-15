@@ -41,7 +41,11 @@ export class BtChangelogBanner extends BtElement {
   async configure(deps: ChangelogBannerDeps): Promise<void> {
     this.deps = deps;
     const {slug, title, sections} = deps.changelog;
-    this.visible = Boolean(slug) && Boolean(title) && sections.length > 0 && !(await deps.isDismissed(slug));
+    this.visible =
+      Boolean(slug) &&
+      Boolean(title) &&
+      sections.length > 0 &&
+      !(await deps.isDismissed(slug));
     if (this.isConnected) this.rerender();
   }
 
@@ -61,14 +65,19 @@ export class BtChangelogBanner extends BtElement {
 
     const title = document.createElement('span');
     title.className = 'bt-changelog-title';
-    title.textContent = t('changelog.headline', {title: this.deps?.changelog.title ?? ''});
+    title.textContent = t('changelog.headline', {
+      title: this.deps?.changelog.title ?? '',
+    });
 
     head.append(
       title,
-      this.button(this.expanded ? t('changelog.hide') : t('changelog.details'), () => {
-        this.expanded = !this.expanded;
-        this.rerender();
-      }),
+      this.button(
+        this.expanded ? t('changelog.hide') : t('changelog.details'),
+        () => {
+          this.expanded = !this.expanded;
+          this.rerender();
+        },
+      ),
       this.button(t('changelog.dismiss'), () => void this.handleDismiss()),
     );
     return head;
@@ -114,5 +123,6 @@ export class BtChangelogBanner extends BtElement {
 export const BT_CHANGELOG_TAG = 'bt-changelog';
 
 export function defineChangelogBanner(): void {
-  if (!customElements.get(BT_CHANGELOG_TAG)) customElements.define(BT_CHANGELOG_TAG, BtChangelogBanner);
+  if (!customElements.get(BT_CHANGELOG_TAG))
+    customElements.define(BT_CHANGELOG_TAG, BtChangelogBanner);
 }

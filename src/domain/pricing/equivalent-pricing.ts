@@ -24,7 +24,10 @@ export type PricingBadge =
     }
   | {readonly kind: 'divine-equivalent'; readonly divine: number};
 
-export function computeEquivalentPricing(price: ItemPrice, ratios: ChaosRatios): PricingBadge[] {
+export function computeEquivalentPricing(
+  price: ItemPrice,
+  ratios: ChaosRatios,
+): PricingBadge[] {
   const badges: PricingBadge[] = [];
   const chaosValue = ratios[price.currencySlug];
   const {value} = price;
@@ -39,7 +42,12 @@ export function computeEquivalentPricing(price: ItemPrice, ratios: ChaosRatios):
     if (whole === 0 || chaosValue < 1 || whole === value) return badges;
 
     const chaosFraction = Math.round((value - whole) * chaosValue);
-    badges.push({kind: 'chaos-fraction', whole, wholeCurrencySlug: price.currencySlug, chaosFraction});
+    badges.push({
+      kind: 'chaos-fraction',
+      whole,
+      wholeCurrencySlug: price.currencySlug,
+      chaosFraction,
+    });
     return badges;
   }
 
@@ -47,7 +55,8 @@ export function computeEquivalentPricing(price: ItemPrice, ratios: ChaosRatios):
   const divineValue = ratios[DIVINE_SLUG];
   if (price.currencySlug === CHAOS_SLUG && divineValue) {
     if (value < DIVINE_EQUIVALENCE_THRESHOLD * divineValue) return badges;
-    const divine = Math.round((value / divineValue) * DIVINE_ROUNDING) / DIVINE_ROUNDING;
+    const divine =
+      Math.round((value / divineValue) * DIVINE_ROUNDING) / DIVINE_ROUNDING;
     badges.push({kind: 'divine-equivalent', divine});
   }
 

@@ -23,13 +23,28 @@ const bm = (id: string, title: string): Bookmark => ({
   completedAt: null,
 });
 
-const activeFolder: BookmarkFolder = {id: 'f1', title: 'Active', version: '1', icon: 'chaos', archivedAt: null};
-const archivedFolder: BookmarkFolder = {id: 'f2', title: 'Archived', version: '2', icon: null, archivedAt: FIXED_TIME};
+const activeFolder: BookmarkFolder = {
+  id: 'f1',
+  title: 'Active',
+  version: '1',
+  icon: 'chaos',
+  archivedAt: null,
+};
+const archivedFolder: BookmarkFolder = {
+  id: 'f2',
+  title: 'Archived',
+  version: '2',
+  icon: null,
+  archivedAt: FIXED_TIME,
+};
 
 function seededRepo(): InMemoryBookmarksRepository {
   return new InMemoryBookmarksRepository({
     folders: [activeFolder, archivedFolder],
-    bookmarks: {f1: [bm('a', 'Alpha'), bm('b', 'Beta')], f2: [bm('c', 'Gamma')]},
+    bookmarks: {
+      f1: [bm('a', 'Alpha'), bm('b', 'Beta')],
+      f2: [bm('c', 'Gamma')],
+    },
   });
 }
 
@@ -57,11 +72,17 @@ describe('backup', () => {
 
     const restoredActive = folders.find((f) => f.title === 'Active');
     const activeBookmarks = await fresh.findBookmarks(restoredActive?.id ?? '');
-    expect(activeBookmarks.map((b) => b.title).sort()).toEqual(['Alpha', 'Beta']);
+    expect(activeBookmarks.map((b) => b.title).sort()).toEqual([
+      'Alpha',
+      'Beta',
+    ]);
   });
 
   it('returns false for unrestorable input', async () => {
-    const ok = await restoreBackup(makeDeps(new InMemoryBookmarksRepository()), 'garbage without valid folders');
+    const ok = await restoreBackup(
+      makeDeps(new InMemoryBookmarksRepository()),
+      'garbage without valid folders',
+    );
     expect(ok).toBe(false);
   });
 });

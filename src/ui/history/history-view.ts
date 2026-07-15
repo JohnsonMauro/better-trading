@@ -6,7 +6,10 @@ import {BtElement} from '../components/bt-element';
 import {t} from '../i18n/t';
 import {relativeTime} from './relative-time';
 import type {HistoryDeps} from '../../application/history/history-use-cases';
-import {getHistory, clearHistory} from '../../application/history/history-use-cases';
+import {
+  getHistory,
+  clearHistory,
+} from '../../application/history/history-use-cases';
 import type {TradeLocationHistoryEntry} from '../../domain/trade-location/trade-location-history';
 
 export interface HistoryViewDeps {
@@ -58,7 +61,9 @@ export class BtHistoryView extends BtElement {
 
     const toolbar = document.createElement('div');
     toolbar.className = 'bt-history-toolbar';
-    toolbar.append(this.button(t('history.clear'), () => void this.handleClear()));
+    toolbar.append(
+      this.button(t('history.clear'), () => void this.handleClear()),
+    );
     wrapper.append(toolbar);
 
     const list = document.createElement('ul');
@@ -72,14 +77,24 @@ export class BtHistoryView extends BtElement {
     const li = document.createElement('li');
     li.className = 'bt-entry';
 
-    const badge = el('span', `bt-badge v${entry.version}`, `PoE${entry.version}`);
+    const badge = el(
+      'span',
+      `bt-badge v${entry.version}`,
+      `PoE${entry.version}`,
+    );
 
-    const title = this.button(entry.title || t('history.untitled'), () => this.deps?.openEntry(entry));
+    const title = this.button(entry.title || t('history.untitled'), () =>
+      this.deps?.openEntry(entry),
+    );
     title.className = 'bt-link bt-entry-title';
     title.title = t('history.open');
 
     const league = el('span', 'bt-entry-league', entry.league);
-    const time = el('span', 'bt-entry-time', this.deps ? relativeTime(entry.createdAt, this.deps.now()) : '');
+    const time = el(
+      'span',
+      'bt-entry-time',
+      this.deps ? relativeTime(entry.createdAt, this.deps.now()) : '',
+    );
 
     li.append(badge, title, league, time);
     return li;
@@ -110,5 +125,6 @@ function el(tag: string, className: string, text: string): HTMLElement {
 export const BT_HISTORY_TAG = 'bt-history';
 
 export function defineHistoryView(): void {
-  if (!customElements.get(BT_HISTORY_TAG)) customElements.define(BT_HISTORY_TAG, BtHistoryView);
+  if (!customElements.get(BT_HISTORY_TAG))
+    customElements.define(BT_HISTORY_TAG, BtHistoryView);
 }

@@ -20,7 +20,11 @@ export interface Bookmark {
   readonly completedAt: string | null;
 }
 
-export function createBookmark(params: {id: string; title: string; location: SavedTradeLocation}): Bookmark {
+export function createBookmark(params: {
+  id: string;
+  title: string;
+  location: SavedTradeLocation;
+}): Bookmark {
   return {
     id: params.id,
     title: params.title,
@@ -38,5 +42,8 @@ export function isCompleted(bookmark: Bookmark): boolean {
 }
 
 export function toggleCompletion(bookmark: Bookmark, clock: Clock): Bookmark {
-  return {...bookmark, completedAt: isCompleted(bookmark) ? null : clock.nowUtcString()};
+  return {
+    ...bookmark,
+    completedAt: isCompleted(bookmark) ? null : clock.nowUtcString(),
+  };
 }

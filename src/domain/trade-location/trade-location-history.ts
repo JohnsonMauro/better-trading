@@ -22,12 +22,21 @@ export interface TradeLocationHistoryEntry extends VisitedLocation {
 }
 
 export function sameVisited(a: VisitedLocation, b: VisitedLocation): boolean {
-  return a.version === b.version && a.type === b.type && a.league === b.league && a.slug === b.slug;
+  return (
+    a.version === b.version &&
+    a.type === b.type &&
+    a.league === b.league &&
+    a.slug === b.slug
+  );
 }
 
 // A location is loggable only once fully identified (all parts present).
-export function isLoggable(location: Partial<VisitedLocation>): location is VisitedLocation {
-  return Boolean(location.version && location.type && location.league && location.slug);
+export function isLoggable(
+  location: Partial<VisitedLocation>,
+): location is VisitedLocation {
+  return Boolean(
+    location.version && location.type && location.league && location.slug,
+  );
 }
 
 // Prepends `entry` unless it duplicates the most recent one, then caps the list.

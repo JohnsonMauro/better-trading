@@ -8,7 +8,10 @@ import {
 } from './bookmark-use-cases';
 import {InMemoryBookmarksRepository} from './in-memory-bookmarks-repository';
 import type {BookmarksDeps} from './deps';
-import type {Bookmark, SavedTradeLocation} from '../../domain/bookmarks/bookmark';
+import type {
+  Bookmark,
+  SavedTradeLocation,
+} from '../../domain/bookmarks/bookmark';
 import type {BookmarkFolder} from '../../domain/bookmarks/bookmark-folder';
 
 const FIXED_TIME = 'Mon, 14 Jul 2026 22:00:00 GMT';
@@ -27,7 +30,11 @@ function folder(id: string, archivedAt: string | null = null): BookmarkFolder {
   return {id, title: id, version: '1', icon: null, archivedAt};
 }
 
-function bookmark(id: string, title: string, completedAt: string | null = null): Bookmark {
+function bookmark(
+  id: string,
+  title: string,
+  completedAt: string | null = null,
+): Bookmark {
   return {id, title, location: LOC, completedAt};
 }
 
@@ -41,18 +48,35 @@ describe('bookmark use-cases', () => {
   });
 
   it('creates a bookmark with a generated id and no completion', async () => {
-    const saved = await saveBookmark(deps, 'f1', {title: 'Boots', location: LOC});
+    const saved = await saveBookmark(deps, 'f1', {
+      title: 'Boots',
+      location: LOC,
+    });
 
-    expect(saved).toEqual({id: 'b-1', title: 'Boots', location: LOC, completedAt: null});
+    expect(saved).toEqual({
+      id: 'b-1',
+      title: 'Boots',
+      location: LOC,
+      completedAt: null,
+    });
     expect(await repo.findBookmarks('f1')).toEqual([saved]);
   });
 
   it('updates a bookmark while preserving its completion state', async () => {
     await repo.saveBookmarks('f1', [bookmark('b1', 'old', FIXED_TIME)]);
 
-    const updated = await saveBookmark(deps, 'f1', {id: 'b1', title: 'new', location: LOC});
+    const updated = await saveBookmark(deps, 'f1', {
+      id: 'b1',
+      title: 'new',
+      location: LOC,
+    });
 
-    expect(updated).toEqual({id: 'b1', title: 'new', location: LOC, completedAt: FIXED_TIME});
+    expect(updated).toEqual({
+      id: 'b1',
+      title: 'new',
+      location: LOC,
+      completedAt: FIXED_TIME,
+    });
     expect(await repo.findBookmarks('f1')).toEqual([updated]);
   });
 
@@ -65,7 +89,10 @@ describe('bookmark use-cases', () => {
   it('reorders bookmarks', async () => {
     await repo.saveBookmarks('f1', [bookmark('b1', 'a'), bookmark('b2', 'b')]);
     await reorderBookmarks(deps, 'f1', ['b2', 'b1']);
-    expect((await repo.findBookmarks('f1')).map((b) => b.id)).toEqual(['b2', 'b1']);
+    expect((await repo.findBookmarks('f1')).map((b) => b.id)).toEqual([
+      'b2',
+      'b1',
+    ]);
   });
 
   it('toggles completion on and off', async () => {
@@ -86,7 +113,10 @@ describe('bookmark use-cases', () => {
     it('prefers a match in an unarchived folder', async () => {
       repo = new InMemoryBookmarksRepository({
         folders: [folder('archived', FIXED_TIME), folder('active')],
-        bookmarks: {archived: [bookmark('b1', 'A')], active: [bookmark('b2', 'B')]},
+        bookmarks: {
+          archived: [bookmark('b1', 'A')],
+          active: [bookmark('b2', 'B')],
+        },
       });
       deps = makeDeps(repo);
 

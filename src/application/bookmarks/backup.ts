@@ -2,7 +2,10 @@
 // an active section and an archived section. Byte-compatible with the legacy
 // Ember format so users can restore old backups.
 
-import {deserializeFolder, serializeFolder} from '../../domain/bookmarks/folder-transfer';
+import {
+  deserializeFolder,
+  serializeFolder,
+} from '../../domain/bookmarks/folder-transfer';
 import type {BookmarksDeps} from './deps';
 import {createFolder, updateFolder} from './folder-use-cases';
 import {saveBookmark} from './bookmark-use-cases';
@@ -21,14 +24,20 @@ export async function generateBackup(deps: BookmarksDeps): Promise<string> {
     (folder.archivedAt ? archived : active).push(serialized);
   }
 
-  return [active.join(LINE_DELIMITER), archived.join(LINE_DELIMITER)].join(SECTION_DELIMITER);
+  return [active.join(LINE_DELIMITER), archived.join(LINE_DELIMITER)].join(
+    SECTION_DELIMITER,
+  );
 }
 
 // Restores folders/bookmarks from a backup blob. Returns true if anything was
 // restored. Ids are regenerated; archived folders keep their archived state.
-export async function restoreBackup(deps: BookmarksDeps, dataString: string): Promise<boolean> {
+export async function restoreBackup(
+  deps: BookmarksDeps,
+  dataString: string,
+): Promise<boolean> {
   try {
-    const [activeSection = '', archivedSection = ''] = dataString.split(SECTION_DELIMITER);
+    const [activeSection = '', archivedSection = ''] =
+      dataString.split(SECTION_DELIMITER);
     const restoredActive = await restoreSection(deps, activeSection, false);
     const restoredArchived = await restoreSection(deps, archivedSection, true);
     return restoredActive + restoredArchived > 0;
@@ -37,7 +46,11 @@ export async function restoreBackup(deps: BookmarksDeps, dataString: string): Pr
   }
 }
 
-async function restoreSection(deps: BookmarksDeps, section: string, archived: boolean): Promise<number> {
+async function restoreSection(
+  deps: BookmarksDeps,
+  section: string,
+  archived: boolean,
+): Promise<number> {
   const serializedFolders = section.split(LINE_DELIMITER).filter(Boolean);
 
   let restored = 0;
@@ -50,10 +63,17 @@ async function restoreSection(deps: BookmarksDeps, section: string, archived: bo
       version: data.folder.version,
       icon: data.folder.icon,
     });
-    if (archived) await updateFolder(deps, {...folder, archivedAt: deps.clock.nowUtcString()});
+    if (archived)
+      await updateFolder(deps, {
+        ...folder,
+        archivedAt: deps.clock.nowUtcString(),
+      });
 
     for (const bookmark of data.bookmarks) {
-      await saveBookmark(deps, folder.id, {title: bookmark.title, location: bookmark.location});
+      await saveBookmark(deps, folder.id, {
+        title: bookmark.title,
+        location: bookmark.location,
+      });
     }
     restored++;
   }

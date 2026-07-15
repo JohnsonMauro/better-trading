@@ -45,7 +45,9 @@ export async function recordVisit(
   return entry;
 }
 
-export function getHistory(deps: HistoryDeps): Promise<TradeLocationHistoryEntry[]> {
+export function getHistory(
+  deps: HistoryDeps,
+): Promise<TradeLocationHistoryEntry[]> {
   return deps.repository.read();
 }
 

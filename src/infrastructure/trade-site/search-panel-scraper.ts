@@ -11,7 +11,8 @@ const CATEGORY_INPUT_SELECTOR =
   '.search-advanced-items .filter-group:nth-of-type(1) .filter-property:nth-of-type(1) input';
 const RARITY_INPUT_SELECTOR =
   '.search-advanced-items .filter-group:nth-of-type(1) .filter-property:nth-of-type(2) input';
-const STATS_SELECTOR = '.search-advanced-pane:last-child .filter-group-body .filter:not(.disabled) .filter-title';
+const STATS_SELECTOR =
+  '.search-advanced-pane:last-child .filter-group-body .filter:not(.disabled) .filter-title';
 
 // Recommends a title from the current search: the free-text name if present,
 // else "Category" or "Category (Rarity)". Empty string when nothing is set.
@@ -42,7 +43,11 @@ export function scrapeStats(doc: Document = document): string[] {
   return stats;
 }
 
-function scrapeInput(doc: Document, selector: string, nullValue?: string): string | null {
+function scrapeInput(
+  doc: Document,
+  selector: string,
+  nullValue?: string,
+): string | null {
   const input = doc.querySelector<HTMLInputElement>(selector);
   const value = input?.value;
   if (!value) return null;

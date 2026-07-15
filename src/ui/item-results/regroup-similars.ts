@@ -26,11 +26,19 @@ function setItemHash(row: HTMLElement): string {
     .querySelector('.profile-link [href]')
     ?.getAttribute('href')
     ?.replace(/^\/account\/view-profile\//, '');
-  const itemName = row.querySelector('.itemHeader')?.textContent?.replace(/superior/i, '');
+  const itemName = row
+    .querySelector('.itemHeader')
+    ?.textContent?.replace(/superior/i, '');
   const price = row.querySelector('.price')?.textContent;
 
   const hash = btoa(
-    encodeURIComponent([seller, itemName, price].filter(Boolean).join('').replace(/\s/g, '').toLowerCase()),
+    encodeURIComponent(
+      [seller, itemName, price]
+        .filter(Boolean)
+        .join('')
+        .replace(/\s/g, '')
+        .toLowerCase(),
+    ),
   );
   row.setAttribute(HASH_ATTR, hash);
   return hash;
@@ -44,10 +52,14 @@ function findOriginalResult(row: HTMLElement, hash: string): HTMLElement {
 }
 
 function updateToggleButton(original: HTMLElement, label: CountLabel): string {
-  const button = original.querySelector<HTMLButtonElement>(`.${GROUP_BUTTON_CLASS}`) ?? injectToggleButton(original);
+  const button =
+    original.querySelector<HTMLButtonElement>(`.${GROUP_BUTTON_CLASS}`) ??
+    injectToggleButton(original);
   if (!button) return 'hidden';
 
-  const count = button.dataset.count ? Number.parseInt(button.dataset.count, 10) + 1 : 1;
+  const count = button.dataset.count
+    ? Number.parseInt(button.dataset.count, 10) + 1
+    : 1;
   button.dataset.count = String(count);
   button.textContent = label(count);
 
@@ -82,7 +94,11 @@ function handleToggleClick(event: MouseEvent): void {
   toggleSimilarResults(result, state, hash);
 }
 
-function toggleSimilarResults(result: HTMLElement, state: string, hash: string): void {
+function toggleSimilarResults(
+  result: HTMLElement,
+  state: string,
+  hash: string,
+): void {
   const next = result.nextElementSibling as HTMLElement | null;
   if (!next || next.getAttribute(HASH_ATTR) !== hash) return;
 

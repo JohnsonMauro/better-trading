@@ -36,7 +36,10 @@ interface ExportPayload {
 
 const CURRENT_VERSION = 3;
 
-export function serializeFolder(folder: FolderExport, bookmarks: readonly BookmarkExport[]): string {
+export function serializeFolder(
+  folder: FolderExport,
+  bookmarks: readonly BookmarkExport[],
+): string {
   const payload: ExportPayload = {
     icn: folder.icon,
     tit: folder.title,
@@ -50,20 +53,31 @@ export function serializeFolder(folder: FolderExport, bookmarks: readonly Bookma
   return `${CURRENT_VERSION}:${encodeBase64(JSON.stringify(payload))}`;
 }
 
-export function deserializeFolder(serialized: string): DeserializedFolder | null {
+export function deserializeFolder(
+  serialized: string,
+): DeserializedFolder | null {
   try {
     const version = parseExportVersion(serialized);
-    const payload = JSON.parse(jsonFromExportString(version, serialized)) as ExportPayload;
+    const payload = JSON.parse(
+      jsonFromExportString(version, serialized),
+    ) as ExportPayload;
 
-    const icon = typeof payload.icn === 'string' && isFolderIcon(payload.icn) ? payload.icn : null;
-    const folderVersion: TradeSiteVersion = version >= 3 && payload.ver ? payload.ver : '1';
+    const icon =
+      typeof payload.icn === 'string' && isFolderIcon(payload.icn)
+        ? payload.icn
+        : null;
+    const folderVersion: TradeSiteVersion =
+      version >= 3 && payload.ver ? payload.ver : '1';
 
     const bookmarks = payload.trs.map((trade) => ({
       title: trade.tit,
       location: parseLoc(trade.loc, version),
     }));
 
-    return {folder: {title: payload.tit, version: folderVersion, icon}, bookmarks};
+    return {
+      folder: {title: payload.tit, version: folderVersion, icon},
+      bookmarks,
+    };
   } catch {
     return null;
   }
@@ -75,7 +89,10 @@ function parseExportVersion(serialized: string): ExportVersion {
   return 1; // legacy, no version prefix
 }
 
-function jsonFromExportString(version: ExportVersion, serialized: string): string {
+function jsonFromExportString(
+  version: ExportVersion,
+  serialized: string,
+): string {
   // v2/v3 carry a "N:" prefix and are base64; v1 is raw Latin1 base64 (atob).
   return version >= 2 ? decodeBase64(serialized.slice(2)) : atob(serialized);
 }
@@ -83,7 +100,11 @@ function jsonFromExportString(version: ExportVersion, serialized: string): strin
 function parseLoc(loc: string, version: ExportVersion): SavedTradeLocation {
   const parts = loc.split(':');
   if (version >= 3) {
-    return {version: (parts[0] as TradeSiteVersion) || '1', type: parts[1] ?? '', slug: parts[2] ?? ''};
+    return {
+      version: (parts[0] as TradeSiteVersion) || '1',
+      type: parts[1] ?? '',
+      slug: parts[2] ?? '',
+    };
   }
   return {version: '1', type: parts[0] ?? '', slug: parts[1] ?? ''};
 }

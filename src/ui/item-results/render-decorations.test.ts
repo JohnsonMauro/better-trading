@@ -22,9 +22,14 @@ afterEach(() => {
 describe('renderItemDecorations', () => {
   it('appends a chaos-equivalent badge into the price container', () => {
     const row = priceRow();
-    renderItemDecorations(row, {...empty, pricingBadges: [{kind: 'chaos-equivalent', chaos: 300}]});
+    renderItemDecorations(row, {
+      ...empty,
+      pricingBadges: [{kind: 'chaos-equivalent', chaos: 300}],
+    });
 
-    const badge = row.querySelector('.price .bt-equivalent-pricings-equivalent');
+    const badge = row.querySelector(
+      '.price .bt-equivalent-pricings-equivalent',
+    );
     expect(badge).not.toBeNull();
     expect(badge?.textContent).toBe('=300×');
     expect(badge?.querySelector('img')?.alt).toBe('chaos');
@@ -32,7 +37,10 @@ describe('renderItemDecorations', () => {
 
   it('appends a divine-equivalent badge', () => {
     const row = priceRow();
-    renderItemDecorations(row, {...empty, pricingBadges: [{kind: 'divine-equivalent', divine: 2.5}]});
+    renderItemDecorations(row, {
+      ...empty,
+      pricingBadges: [{kind: 'divine-equivalent', divine: 2.5}],
+    });
 
     const badge = row.querySelector('.bt-equivalent-pricings-equivalent');
     expect(badge?.textContent).toBe('=2.5×');
@@ -43,7 +51,14 @@ describe('renderItemDecorations', () => {
     const row = priceRow();
     renderItemDecorations(row, {
       ...empty,
-      pricingBadges: [{kind: 'chaos-fraction', whole: 1, wholeCurrencySlug: 'exalted-orb', chaosFraction: 75}],
+      pricingBadges: [
+        {
+          kind: 'chaos-fraction',
+          whole: 1,
+          wholeCurrencySlug: 'exalted-orb',
+          chaosFraction: 75,
+        },
+      ],
     });
 
     const badge = row.querySelector('.bt-equivalent-pricings-chaos-fraction');

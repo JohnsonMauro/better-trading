@@ -6,12 +6,17 @@ describe('MessagingPricingRepository', () => {
     let sentMessage: unknown = null;
     const repo = new MessagingPricingRepository((message) => {
       sentMessage = message;
-      return Promise.resolve({lines: [{currencyTypeName: 'Divine Orb', chaosEquivalent: 200}]});
+      return Promise.resolve({
+        lines: [{currencyTypeName: 'Divine Orb', chaosEquivalent: 200}],
+      });
     });
 
     const ratios = await repo.fetchChaosRatios('Standard');
 
-    expect(sentMessage).toEqual({query: 'poe-ninja', resource: '/data/currencyoverview?type=Currency&league=Standard'});
+    expect(sentMessage).toEqual({
+      query: 'poe-ninja',
+      resource: '/data/currencyoverview?type=Currency&league=Standard',
+    });
     expect(ratios).toEqual({'divine-orb': 200});
   });
 

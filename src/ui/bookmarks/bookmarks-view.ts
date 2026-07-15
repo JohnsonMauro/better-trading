@@ -21,10 +21,19 @@ import {
   reorderBookmarks,
   toggleBookmarkCompletion,
 } from '../../application/bookmarks/bookmark-use-cases';
-import {renameFolder, setFolderIcon} from '../../domain/bookmarks/bookmark-folder';
+import {
+  renameFolder,
+  setFolderIcon,
+} from '../../domain/bookmarks/bookmark-folder';
 import type {BookmarkFolder} from '../../domain/bookmarks/bookmark-folder';
-import {folderIconsForVersion, type FolderIcon} from '../../domain/bookmarks/folder-icon';
-import type {Bookmark, SavedTradeLocation} from '../../domain/bookmarks/bookmark';
+import {
+  folderIconsForVersion,
+  type FolderIcon,
+} from '../../domain/bookmarks/folder-icon';
+import type {
+  Bookmark,
+  SavedTradeLocation,
+} from '../../domain/bookmarks/bookmark';
 import type {TradeSiteVersion} from '../../domain/trade-location/trade-site-version';
 import {moveBefore} from './reorder-dnd';
 
@@ -106,7 +115,10 @@ export class BookmarksView extends BtElement {
 
   private async loadTrades(folderId: string): Promise<void> {
     if (!this.deps) return;
-    this.tradesByFolder.set(folderId, await this.deps.bookmarks.repository.findBookmarks(folderId));
+    this.tradesByFolder.set(
+      folderId,
+      await this.deps.bookmarks.repository.findBookmarks(folderId),
+    );
   }
 
   protected render(): void {
@@ -115,7 +127,9 @@ export class BookmarksView extends BtElement {
     wrapper.append(this.renderToolbar());
 
     if (this.folders.length === 0 && !this.newFolderOpen) {
-      wrapper.append(el('p', {className: 'bt-empty', text: t('bookmarks.empty')}));
+      wrapper.append(
+        el('p', {className: 'bt-empty', text: t('bookmarks.empty')}),
+      );
     } else {
       const list = document.createElement('ul');
       for (const folder of this.folders) list.append(this.renderFolder(folder));
@@ -161,7 +175,8 @@ export class BookmarksView extends BtElement {
     this.wireFolderDnd(li, folder.id);
 
     li.append(this.renderFolderHeader(folder));
-    if (this.pickingIconFolderId === folder.id) li.append(this.renderIconPicker(folder));
+    if (this.pickingIconFolderId === folder.id)
+      li.append(this.renderIconPicker(folder));
     if (this.expanded.has(folder.id)) li.append(this.renderTrades(folder));
 
     return li;
@@ -171,11 +186,17 @@ export class BookmarksView extends BtElement {
     const header = document.createElement('div');
     header.className = 'bt-folder-header';
 
-    const caret = button(this.expanded.has(folder.id) ? '▾' : '▸', () => void this.toggleExpand(folder.id));
+    const caret = button(
+      this.expanded.has(folder.id) ? '▾' : '▸',
+      () => void this.toggleExpand(folder.id),
+    );
     caret.className = 'bt-caret';
 
     const icon = this.renderFolderIcon(folder);
-    const badge = el('span', {className: `bt-badge v${folder.version}`, text: `PoE${folder.version}`});
+    const badge = el('span', {
+      className: `bt-badge v${folder.version}`,
+      text: `PoE${folder.version}`,
+    });
 
     const titleNode =
       this.renamingFolderId === folder.id
@@ -188,14 +209,26 @@ export class BookmarksView extends BtElement {
               this.rerender();
             },
           )
-        : el('span', {className: 'bt-folder-title', text: folder.title || '(untitled)'});
+        : el('span', {
+            className: 'bt-folder-title',
+            text: folder.title || '(untitled)',
+          });
 
     const count = el('span', {
       className: 'bt-count',
-      text: t('bookmarks.trade-count', {count: this.tradesByFolder.get(folder.id)?.length ?? 0}),
+      text: t('bookmarks.trade-count', {
+        count: this.tradesByFolder.get(folder.id)?.length ?? 0,
+      }),
     });
 
-    header.append(caret, icon, badge, titleNode, count, this.renderFolderActions(folder));
+    header.append(
+      caret,
+      icon,
+      badge,
+      titleNode,
+      count,
+      this.renderFolderActions(folder),
+    );
     return header;
   }
 
@@ -204,7 +237,8 @@ export class BookmarksView extends BtElement {
       title: t('bookmarks.pick-icon'),
       className: 'bt-icon',
     });
-    const url = folder.icon && this.deps?.iconUrl ? this.deps.iconUrl(folder.icon) : null;
+    const url =
+      folder.icon && this.deps?.iconUrl ? this.deps.iconUrl(folder.icon) : null;
     if (url) {
       const img = document.createElement('img');
       img.src = url;
@@ -220,16 +254,24 @@ export class BookmarksView extends BtElement {
     const picker = document.createElement('div');
     picker.className = 'bt-icon-picker';
 
-    const clear = button(t('bookmarks.clear-icon'), () => void this.handleSetIcon(folder, null), {
-      className: 'bt-icon-option',
-    });
+    const clear = button(
+      t('bookmarks.clear-icon'),
+      () => void this.handleSetIcon(folder, null),
+      {
+        className: 'bt-icon-option',
+      },
+    );
     picker.append(clear);
 
     for (const info of folderIconsForVersion(folder.version)) {
-      const option = button('', () => void this.handleSetIcon(folder, info.id), {
-        title: info.id,
-        className: 'bt-icon-option',
-      });
+      const option = button(
+        '',
+        () => void this.handleSetIcon(folder, info.id),
+        {
+          title: info.id,
+          className: 'bt-icon-option',
+        },
+      );
       if (this.deps?.iconUrl) {
         const img = document.createElement('img');
         img.src = this.deps.iconUrl(info.id);
@@ -273,13 +315,22 @@ export class BookmarksView extends BtElement {
     );
 
     actions.append(
-      button(folder.archivedAt ? '⊙' : '⊘', () => void this.handleToggleArchive(folder.id), {
-        title: folder.archivedAt ? t('bookmarks.unarchive') : t('bookmarks.archive'),
-      }),
+      button(
+        folder.archivedAt ? '⊙' : '⊘',
+        () => void this.handleToggleArchive(folder.id),
+        {
+          title: folder.archivedAt
+            ? t('bookmarks.unarchive')
+            : t('bookmarks.archive'),
+        },
+      ),
     );
 
     if (this.confirmDeleteFolderId === folder.id) {
-      const confirm = button(t('bookmarks.confirm'), () => void this.handleDeleteFolder(folder.id));
+      const confirm = button(
+        t('bookmarks.confirm'),
+        () => void this.handleDeleteFolder(folder.id),
+      );
       confirm.className = 'bt-danger';
       actions.append(confirm);
     } else {
@@ -318,7 +369,9 @@ export class BookmarksView extends BtElement {
 
     const trades = this.tradesByFolder.get(folder.id) ?? [];
     if (trades.length === 0) {
-      section.append(el('p', {className: 'bt-empty', text: t('bookmarks.no-trades')}));
+      section.append(
+        el('p', {className: 'bt-empty', text: t('bookmarks.no-trades')}),
+      );
       return section;
     }
 
@@ -338,13 +391,22 @@ export class BookmarksView extends BtElement {
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = trade.completedAt !== null;
-    checkbox.addEventListener('change', () => void this.handleToggleComplete(folderId, trade.id));
+    checkbox.addEventListener(
+      'change',
+      () => void this.handleToggleComplete(folderId, trade.id),
+    );
 
-    const title = button(trade.title || '(untitled)', () => this.deps?.openLocation(trade.location));
+    const title = button(trade.title || '(untitled)', () =>
+      this.deps?.openLocation(trade.location),
+    );
     title.className = 'bt-link bt-trade-title';
     title.title = t('bookmarks.open');
 
-    const remove = button('🗑', () => void this.handleDeleteTrade(folderId, trade.id), {className: 'bt-danger'});
+    const remove = button(
+      '🗑',
+      () => void this.handleDeleteTrade(folderId, trade.id),
+      {className: 'bt-danger'},
+    );
 
     li.append(checkbox, title, remove);
     return li;
@@ -369,7 +431,11 @@ export class BookmarksView extends BtElement {
       if (value) onSave(value);
     });
 
-    form.append(input, submit(t('bookmarks.save')), button(t('bookmarks.cancel'), onCancel));
+    form.append(
+      input,
+      submit(t('bookmarks.save')),
+      button(t('bookmarks.cancel'), onCancel),
+    );
     queueMicrotask(() => input.focus());
     return form;
   }
@@ -378,12 +444,18 @@ export class BookmarksView extends BtElement {
 
   private async handleCreateFolder(title: string): Promise<void> {
     if (!this.deps) return;
-    await createFolder(this.deps.bookmarks, {title, version: this.deps.defaultVersion()});
+    await createFolder(this.deps.bookmarks, {
+      title,
+      version: this.deps.defaultVersion(),
+    });
     this.newFolderOpen = false;
     await this.refresh();
   }
 
-  private async handleRename(folder: BookmarkFolder, title: string): Promise<void> {
+  private async handleRename(
+    folder: BookmarkFolder,
+    title: string,
+  ): Promise<void> {
     if (!this.deps) return;
     await updateFolder(this.deps.bookmarks, renameFolder(folder, title));
     this.renamingFolderId = null;
@@ -391,11 +463,15 @@ export class BookmarksView extends BtElement {
   }
 
   private toggleIconPicker(folderId: string): void {
-    this.pickingIconFolderId = this.pickingIconFolderId === folderId ? null : folderId;
+    this.pickingIconFolderId =
+      this.pickingIconFolderId === folderId ? null : folderId;
     this.rerender();
   }
 
-  private async handleSetIcon(folder: BookmarkFolder, icon: FolderIcon | null): Promise<void> {
+  private async handleSetIcon(
+    folder: BookmarkFolder,
+    icon: FolderIcon | null,
+  ): Promise<void> {
     if (!this.deps) return;
     await updateFolder(this.deps.bookmarks, setFolderIcon(folder, icon));
     this.pickingIconFolderId = null;
@@ -417,7 +493,10 @@ export class BookmarksView extends BtElement {
     await this.refresh();
   }
 
-  private async toggleExpand(folderId: string, forceOpen = false): Promise<void> {
+  private async toggleExpand(
+    folderId: string,
+    forceOpen = false,
+  ): Promise<void> {
     if (this.expanded.has(folderId) && !forceOpen) {
       this.expanded.delete(folderId);
     } else {
@@ -427,7 +506,10 @@ export class BookmarksView extends BtElement {
     this.rerender();
   }
 
-  private async handleSaveTrade(folderId: string, title: string): Promise<void> {
+  private async handleSaveTrade(
+    folderId: string,
+    title: string,
+  ): Promise<void> {
     if (!this.deps) return;
     const location = this.deps.getCurrentLocation();
     if (!location) return;
@@ -437,14 +519,20 @@ export class BookmarksView extends BtElement {
     this.rerender();
   }
 
-  private async handleToggleComplete(folderId: string, tradeId: string): Promise<void> {
+  private async handleToggleComplete(
+    folderId: string,
+    tradeId: string,
+  ): Promise<void> {
     if (!this.deps) return;
     await toggleBookmarkCompletion(this.deps.bookmarks, folderId, tradeId);
     await this.loadTrades(folderId);
     this.rerender();
   }
 
-  private async handleDeleteTrade(folderId: string, tradeId: string): Promise<void> {
+  private async handleDeleteTrade(
+    folderId: string,
+    tradeId: string,
+  ): Promise<void> {
     if (!this.deps) return;
     await deleteBookmark(this.deps.bookmarks, folderId, tradeId);
     await this.loadTrades(folderId);
@@ -469,7 +557,11 @@ export class BookmarksView extends BtElement {
     });
   }
 
-  private wireTradeDnd(row: HTMLElement, folderId: string, tradeId: string): void {
+  private wireTradeDnd(
+    row: HTMLElement,
+    folderId: string,
+    tradeId: string,
+  ): void {
     row.addEventListener('dragstart', (event) => {
       event.stopPropagation();
       this.dragTrade = {folderId, id: tradeId};
@@ -487,7 +579,10 @@ export class BookmarksView extends BtElement {
     });
   }
 
-  private async handleReorderFolders(draggedId: string, targetId: string): Promise<void> {
+  private async handleReorderFolders(
+    draggedId: string,
+    targetId: string,
+  ): Promise<void> {
     if (!this.deps) return;
     const order = moveBefore(
       this.folders.map((folder) => folder.id),
@@ -498,7 +593,11 @@ export class BookmarksView extends BtElement {
     await this.refresh();
   }
 
-  private async handleReorderTrades(folderId: string, draggedId: string, targetId: string): Promise<void> {
+  private async handleReorderTrades(
+    folderId: string,
+    draggedId: string,
+    targetId: string,
+  ): Promise<void> {
     if (!this.deps) return;
     const trades = this.tradesByFolder.get(folderId) ?? [];
     const order = moveBefore(
@@ -514,7 +613,10 @@ export class BookmarksView extends BtElement {
 
 // ── tiny DOM helpers ─────────────────────────────────────────────────────────
 
-function el(tag: string, opts: {className?: string; text?: string}): HTMLElement {
+function el(
+  tag: string,
+  opts: {className?: string; text?: string},
+): HTMLElement {
   const node = document.createElement(tag);
   if (opts.className) node.className = opts.className;
   if (opts.text !== undefined) node.textContent = opts.text;
@@ -545,5 +647,6 @@ function submit(label: string): HTMLButtonElement {
 export const BT_BOOKMARKS_TAG = 'bt-bookmarks';
 
 export function defineBookmarksView(): void {
-  if (!customElements.get(BT_BOOKMARKS_TAG)) customElements.define(BT_BOOKMARKS_TAG, BookmarksView);
+  if (!customElements.get(BT_BOOKMARKS_TAG))
+    customElements.define(BT_BOOKMARKS_TAG, BookmarksView);
 }

@@ -28,7 +28,8 @@ export class StorageTradeHistory implements TradeHistoryRepository {
   ) {}
 
   async read(): Promise<TradeLocationHistoryEntry[]> {
-    const persisted = await this.storage.getValue<PersistedEntry[]>(HISTORY_KEY);
+    const persisted =
+      await this.storage.getValue<PersistedEntry[]>(HISTORY_KEY);
     return (persisted ?? []).map((entry) => this.toEntry(entry));
   }
 

@@ -18,11 +18,15 @@ export interface MaximumSocketsInput {
   ilvl: number | null;
 }
 
-export function maximumSocketsWarning(item: MaximumSocketsInput, version: TradeSiteVersion): number | null {
+export function maximumSocketsWarning(
+  item: MaximumSocketsInput,
+  version: TradeSiteVersion,
+): number | null {
   if (version !== '1') return null;
 
   const {ilvl} = item;
-  if (ilvl === null || item.socketsCount === 0 || item.type !== 'armor') return null;
+  if (ilvl === null || item.socketsCount === 0 || item.type !== 'armor')
+    return null;
 
   const threshold = ILVL_THRESHOLDS.find((candidate) => ilvl <= candidate.ilvl);
   if (!threshold || threshold.maxSockets <= item.socketsCount) return null;

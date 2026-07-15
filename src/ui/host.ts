@@ -3,7 +3,12 @@
 // `bt-body` class the layout CSS keys off, and starts collapsed so the panel
 // never covers the site until the user opens it.
 
-import {defineBtPanel, BT_PANEL_TAG, type BtPanel, type PanelView} from './components/bt-panel';
+import {
+  defineBtPanel,
+  BT_PANEL_TAG,
+  type BtPanel,
+  type PanelView,
+} from './components/bt-panel';
 import {t} from './i18n/t';
 
 const CONTAINER_ID = 'better-trading-container';
@@ -25,7 +30,10 @@ export interface MountOptions {
   readonly banner?: HTMLElement;
 }
 
-export function mountUi(views: readonly PanelView[], options: MountOptions = {}): MountedUi {
+export function mountUi(
+  views: readonly PanelView[],
+  options: MountOptions = {},
+): MountedUi {
   const doc = options.doc ?? document;
   defineBtPanel();
 

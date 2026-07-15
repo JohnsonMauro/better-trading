@@ -88,7 +88,10 @@ export class TradeLocationObserver {
     const next = this.read();
     if (sameLocation(this.currentLocation, next)) return;
 
-    const change: TradeLocationChange = {previous: this.currentLocation, current: next};
+    const change: TradeLocationChange = {
+      previous: this.currentLocation,
+      current: next,
+    };
     this.currentLocation = next;
     for (const listener of this.listeners) listener(change);
   }
@@ -103,9 +106,17 @@ export class TradeLocationObserver {
   }
 }
 
-function sameLocation(a: TradeLocation | null, b: TradeLocation | null): boolean {
+function sameLocation(
+  a: TradeLocation | null,
+  b: TradeLocation | null,
+): boolean {
   if (a === b) return true;
   if (a === null || b === null) return false;
 
-  return a.game === b.game && a.type === b.type && a.league === b.league && a.slug === b.slug;
+  return (
+    a.game === b.game &&
+    a.type === b.type &&
+    a.league === b.league &&
+    a.slug === b.slug
+  );
 }

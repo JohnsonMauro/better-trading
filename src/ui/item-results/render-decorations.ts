@@ -8,30 +8,43 @@ import type {ItemDecorations} from '../../application/item-results/enhance-item'
 import type {PricingBadge} from '../../domain/pricing/equivalent-pricing';
 import {t} from '../i18n/t';
 
-const CHAOS_IMAGE_URL = 'https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png';
+const CHAOS_IMAGE_URL =
+  'https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyRerollRare.png';
 const CHAOS_ALT = 'chaos';
-const DIVINE_IMAGE_URL = 'https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png';
+const DIVINE_IMAGE_URL =
+  'https://web.poecdn.com/image/Art/2DItems/Currency/CurrencyModValues.png';
 const DIVINE_ALT = 'divine';
 
-export function renderItemDecorations(row: HTMLElement, decorations: ItemDecorations): void {
+export function renderItemDecorations(
+  row: HTMLElement,
+  decorations: ItemDecorations,
+): void {
   renderPricingBadges(row, decorations.pricingBadges);
   renderMaximumSockets(row, decorations.maximumSockets);
 }
 
-function renderPricingBadges(row: HTMLElement, badges: readonly PricingBadge[]): void {
+function renderPricingBadges(
+  row: HTMLElement,
+  badges: readonly PricingBadge[],
+): void {
   if (badges.length === 0) return;
 
   const container = row.querySelector<HTMLElement>('.price');
   if (!container) return;
 
-  const currencyImage = row.querySelector<HTMLImageElement>('[data-field="price"] .currency-image img');
+  const currencyImage = row.querySelector<HTMLImageElement>(
+    '[data-field="price"] .currency-image img',
+  );
   for (const badge of badges) {
     const element = buildBadge(badge, currencyImage);
     if (element) container.append(element);
   }
 }
 
-function buildBadge(badge: PricingBadge, currencyImage: HTMLImageElement | null): HTMLElement | null {
+function buildBadge(
+  badge: PricingBadge,
+  currencyImage: HTMLImageElement | null,
+): HTMLElement | null {
   switch (badge.kind) {
     case 'chaos-equivalent':
       return equivalenceBadge(badge.chaos, CHAOS_IMAGE_URL, CHAOS_ALT);
@@ -42,9 +55,17 @@ function buildBadge(badge: PricingBadge, currencyImage: HTMLImageElement | null)
   }
 }
 
-function equivalenceBadge(value: number, imageUrl: string, imageAlt: string): HTMLElement {
+function equivalenceBadge(
+  value: number,
+  imageUrl: string,
+  imageAlt: string,
+): HTMLElement {
   const inner = document.createElement('span');
-  inner.append(equalsSpan(), document.createTextNode(`${value}×`), currencyImg(imageUrl, imageAlt));
+  inner.append(
+    equalsSpan(),
+    document.createTextNode(`${value}×`),
+    currencyImg(imageUrl, imageAlt),
+  );
 
   return wrap('bt-equivalent-pricings-equivalent', inner);
 }

@@ -15,7 +15,9 @@ describe('buildStatNeedles / matchesAnyNeedle', () => {
 
   it('escapes regex metacharacters in the label', () => {
     const needles = buildStatNeedles(['+#% to Fire Resistance (Cold)']);
-    expect(matchesAnyNeedle('+30% to Fire Resistance (Cold)', needles)).toBe(true);
+    expect(matchesAnyNeedle('+30% to Fire Resistance (Cold)', needles)).toBe(
+      true,
+    );
   });
 
   it('does not match unrelated mods', () => {

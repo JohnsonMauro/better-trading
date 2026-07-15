@@ -43,7 +43,9 @@ export function parseItemElement(element: Element): ParsedItem {
 }
 
 function parsePriceCurrencySlug(element: Element): string | null {
-  const currencyName = element.querySelector('[data-field="price"] .currency-text span');
+  const currencyName = element.querySelector(
+    '[data-field="price"] .currency-text span',
+  );
   const text = currencyName?.textContent;
   if (!text) return null;
 
@@ -51,7 +53,9 @@ function parsePriceCurrencySlug(element: Element): string | null {
 }
 
 function parsePriceValue(element: Element): number | null {
-  const currencyValue = element.querySelector('[data-field="price"] > br + span');
+  const currencyValue = element.querySelector(
+    '[data-field="price"] > br + span',
+  );
   const text = currencyValue?.textContent;
   if (!text) return null;
 

@@ -10,7 +10,10 @@ export class InMemoryBookmarksRepository implements BookmarksRepository {
   private folders: BookmarkFolder[];
   private readonly bookmarksByFolder = new Map<string, Bookmark[]>();
 
-  constructor(seed?: {folders?: readonly BookmarkFolder[]; bookmarks?: Record<string, readonly Bookmark[]>}) {
+  constructor(seed?: {
+    folders?: readonly BookmarkFolder[];
+    bookmarks?: Record<string, readonly Bookmark[]>;
+  }) {
     this.folders = seed?.folders ? [...seed.folders] : [];
     for (const [folderId, bookmarks] of Object.entries(seed?.bookmarks ?? {})) {
       this.bookmarksByFolder.set(folderId, [...bookmarks]);
@@ -30,7 +33,10 @@ export class InMemoryBookmarksRepository implements BookmarksRepository {
     return Promise.resolve([...(this.bookmarksByFolder.get(folderId) ?? [])]);
   }
 
-  saveBookmarks(folderId: string, bookmarks: readonly Bookmark[]): Promise<void> {
+  saveBookmarks(
+    folderId: string,
+    bookmarks: readonly Bookmark[],
+  ): Promise<void> {
     this.bookmarksByFolder.set(folderId, [...bookmarks]);
     return Promise.resolve();
   }

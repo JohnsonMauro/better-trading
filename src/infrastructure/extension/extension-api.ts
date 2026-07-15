@@ -7,7 +7,9 @@ declare const browser: typeof chrome | undefined;
 function resolveExtensionApi(): typeof chrome {
   if (typeof browser !== 'undefined') return browser;
   if (typeof chrome !== 'undefined') return chrome;
-  throw new Error('Extension API not found: both `browser` and `chrome` are undefined.');
+  throw new Error(
+    'Extension API not found: both `browser` and `chrome` are undefined.',
+  );
 }
 
 export const extensionApi: typeof chrome = resolveExtensionApi();
