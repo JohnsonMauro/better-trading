@@ -1,0 +1,79 @@
+// Bundles the extension for every browser target with esbuild and writes
+// a per-target manifest + static assets into dist/<target>/.
+//
+//   node scripts/build.mjs            one-shot production build
+//   node scripts/build.mjs --watch    rebuild on change (dev)
+
+import {build, context} from 'esbuild';
+import {readFile, mkdir, copyFile, writeFile, readdir, access} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const TARGETS = ['chrome', 'firefox'];
+const WATCH = process.argv.includes('--watch');
+
+const {buildManifest} = await import('./manifest.mjs');
+const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
+
+const ENTRIES = {
+  'content-script': join(ROOT, 'src/content-script/main.ts'),
+  'service-worker': join(ROOT, 'src/background/service-worker.ts'),
+};
+
+function esbuildOptions(outdir) {
+  return {
+    entryPoints: ENTRIES,
+    outdir,
+    bundle: true,
+    format: 'iife', // MV3 content scripts are classic scripts, not ES modules
+    target: ['chrome120', 'firefox128'],
+    minify: !WATCH,
+    sourcemap: WATCH ? 'inline' : false,
+    logLevel: 'info',
+  };
+}
+
+async function writeStaticAssets(target, outdir) {
+  const hasContentCss = existsSync(join(outdir, 'content-script.css'));
+  const manifest = buildManifest(target, pkg, {hasContentCss});
+  await writeFile(join(outdir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+
+  const extensionDir = join(ROOT, 'extension');
+  for (const file of await readdir(extensionDir)) {
+    if (file.endsWith('.png')) await copyFile(join(extensionDir, file), join(outdir, file));
+  }
+}
+
+async function buildTarget(target) {
+  const outdir = join(ROOT, 'dist', target);
+  await mkdir(outdir, {recursive: true});
+
+  if (WATCH) {
+    const ctx = await context({
+      ...esbuildOptions(outdir),
+      plugins: [
+        {
+          name: 'bt-static-assets',
+          setup(b) {
+            b.onEnd(() => writeStaticAssets(target, outdir));
+          },
+        },
+      ],
+    });
+    await ctx.watch();
+  } else {
+    await build(esbuildOptions(outdir));
+    await writeStaticAssets(target, outdir);
+  }
+}
+
+await access(ENTRIES['content-script']).catch(() => {
+  throw new Error(`Missing entry: ${ENTRIES['content-script']}`);
+});
+
+await Promise.all(TARGETS.map(buildTarget));
+
+if (WATCH) console.log('[build] watching for changes…');
+else console.log(`[build] done → dist/{${TARGETS.join(',')}}`);

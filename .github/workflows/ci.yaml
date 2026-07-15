@@ -11,17 +11,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
       - uses: actions/setup-node@v4
         with:
-          node-version-file: package.json
-          cache: npm
-      - run: make dependencies
-      - run: make verify
-      - run: make test
-        env:
-          JOBS: 1 # See https://git.io/vdao3 for details
-      - run: make package-chrome
-      - uses: actions/upload-artifact@v4
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+      - name: Upload extension bundles
+        uses: actions/upload-artifact@v4
         with:
-          name: chrome-extension
-          path: dist-packages/chrome.zip
+          name: extension-dist
+          path: dist/

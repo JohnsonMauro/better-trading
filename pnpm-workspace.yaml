@@ -1,0 +1,4 @@
+# Approve install/build scripts for these native-binary deps only.
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
