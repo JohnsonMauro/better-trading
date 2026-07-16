@@ -21,6 +21,8 @@ export const ptBR: Record<MessageKey, string> = {
   'panel.tabs.settings': 'Configurações',
 
   'bookmarks.new-folder': 'Nova pasta',
+  'bookmarks.collapse-all': 'Recolher tudo',
+  'bookmarks.folder-menu': 'Ações da pasta',
   'bookmarks.folder-name': 'Nome da pasta',
   'bookmarks.trade-title': 'Título da busca',
   'bookmarks.save': 'Salvar',

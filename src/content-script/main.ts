@@ -49,38 +49,14 @@ import {PinnedItemsStore} from '../ui/item-results/pinned-items-store';
 import {t} from '../ui/i18n/t';
 import {applyLocale} from '../ui/i18n/locale-controller';
 import {resolveLocale} from '../ui/i18n/locales';
-import {
-  defineLanguageSelector,
-  BT_LANGUAGE_SELECTOR_TAG,
-  type BtLanguageSelector,
-} from '../ui/i18n/language-selector';
+import {BtLanguageSelector} from '../ui/i18n/language-selector';
 import {mountUi} from '../ui/host';
-import {
-  defineBookmarksView,
-  BT_BOOKMARKS_TAG,
-  type BookmarksView,
-} from '../ui/bookmarks/bookmarks-view';
-import {
-  defineHistoryView,
-  BT_HISTORY_TAG,
-  type BtHistoryView,
-} from '../ui/history/history-view';
-import {
-  defineChangelogBanner,
-  BT_CHANGELOG_TAG,
-  type BtChangelogBanner,
-} from '../ui/changelog/changelog-banner';
+import {BookmarksView} from '../ui/bookmarks/bookmarks-view';
+import {BtHistoryView} from '../ui/history/history-view';
+import {BtChangelogBanner} from '../ui/changelog/changelog-banner';
 import {currentChangelog} from '../ui/changelog/changelog-data.generated';
-import {
-  definePinnedItemsView,
-  BT_PINNED_ITEMS_TAG,
-  type BtPinnedItemsView,
-} from '../ui/pinned-items/pinned-items-view';
-import {
-  defineSettingsView,
-  BT_SETTINGS_TAG,
-  type BtSettingsView,
-} from '../ui/settings/settings-view';
+import {BtPinnedItemsView} from '../ui/pinned-items/pinned-items-view';
+import {BtSettingsView} from '../ui/settings/settings-view';
 
 // Live on/off state for the toggleable enhancers, shared by reference between
 // the enhancement handler (reads it per row) and the Settings tab (mutates it).
@@ -222,10 +198,7 @@ function wirePanel(
     idGenerator: defaultIdGenerator,
   };
 
-  defineBookmarksView();
-  const bookmarksView = document.createElement(
-    BT_BOOKMARKS_TAG,
-  ) as BookmarksView;
+  const bookmarksView = new BookmarksView();
   bookmarksView.configure({
     bookmarks,
     getCurrentLocation: () => currentSavedLocation(location),
@@ -242,8 +215,7 @@ function wirePanel(
     idGenerator: defaultIdGenerator,
   };
 
-  defineHistoryView();
-  const historyView = document.createElement(BT_HISTORY_TAG) as BtHistoryView;
+  const historyView = new BtHistoryView();
   historyView.configure({
     history,
     openEntry: (entry) =>
@@ -258,20 +230,14 @@ function wirePanel(
   // Pinned Items lives in light DOM (cloned trade markup needs the site's CSS),
   // so it is a slot-projected view: created as a child of the panel host and
   // shown through the shadow body's <slot name="pinned"> when its tab is active.
-  definePinnedItemsView();
-  const pinnedView = document.createElement(
-    BT_PINNED_ITEMS_TAG,
-  ) as BtPinnedItemsView;
-  pinnedView.slot = 'pinned';
+  const pinnedView = new BtPinnedItemsView();
+  pinnedView.host.slot = 'pinned';
   pinnedView.configure(pinnedItems);
 
   // Language selector projected into the panel header. Persist the choice and
   // apply it live (applyLocale broadcasts so every mounted view re-renders).
-  defineLanguageSelector();
-  const languageSelector = document.createElement(
-    BT_LANGUAGE_SELECTOR_TAG,
-  ) as BtLanguageSelector;
-  languageSelector.slot = 'header-actions';
+  const languageSelector = new BtLanguageSelector();
+  languageSelector.host.slot = 'header-actions';
   languageSelector.configure({
     onSelect: (code) => {
       void storage.setValue(LOCALE_KEY, code);
@@ -279,10 +245,7 @@ function wirePanel(
     },
   });
 
-  defineSettingsView();
-  const settingsView = document.createElement(
-    BT_SETTINGS_TAG,
-  ) as BtSettingsView;
+  const settingsView = new BtSettingsView();
   settingsView.configure({
     settings,
     // Keep the live enhancement gate in sync as the user toggles enhancers.
@@ -311,15 +274,32 @@ function wirePanel(
       {
         id: 'bookmarks',
         labelKey: 'panel.tabs.bookmarks',
-        element: bookmarksView,
+        icon: 'bookmarks',
+        element: bookmarksView.mount(),
       },
-      {id: 'history', labelKey: 'panel.tabs.history', element: historyView},
-      {id: 'pinned', labelKey: 'panel.tabs.pinned', slotName: 'pinned'},
-      {id: 'settings', labelKey: 'panel.tabs.settings', element: settingsView},
+      {
+        id: 'history',
+        labelKey: 'panel.tabs.history',
+        icon: 'history',
+        element: historyView.mount(),
+      },
+      {
+        id: 'pinned',
+        labelKey: 'panel.tabs.pinned',
+        icon: 'pinned',
+        slotName: 'pinned',
+      },
+      {
+        id: 'settings',
+        labelKey: 'panel.tabs.settings',
+        icon: 'settings',
+        element: settingsView.mount(),
+      },
     ],
     {
-      banner: buildChangelogBanner(storage),
-      slotted: [pinnedView, languageSelector],
+      banner: buildChangelogBanner(storage).mount(),
+      slotted: [pinnedView.host, languageSelector.mount()],
+      logoUrl: extensionApi.runtime.getURL('images/logo.png'),
     },
   );
 }
@@ -328,8 +308,7 @@ const LOCALE_KEY = 'locale';
 const DISMISSED_CHANGELOG_KEY = 'dismissed-changelog';
 
 function buildChangelogBanner(storage: ExtensionStorage): BtChangelogBanner {
-  defineChangelogBanner();
-  const banner = document.createElement(BT_CHANGELOG_TAG) as BtChangelogBanner;
+  const banner = new BtChangelogBanner();
   void banner.configure({
     changelog: currentChangelog,
     isDismissed: async (slug) =>

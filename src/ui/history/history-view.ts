@@ -22,22 +22,35 @@ export class BtHistoryView extends BtElement {
   static override styles = `
     :host { display: block; }
     .bt-empty { color: var(--bt-gray-alt); padding: var(--bt-space-y) 0; }
-    .bt-history-toolbar { margin-bottom: var(--bt-space-y); }
+    .bt-history-toolbar { display: flex; justify-content: flex-end; margin-bottom: var(--bt-space-y); }
     ul { list-style: none; margin: 0; padding: 0; }
-    button { font: inherit; color: var(--bt-beige); background: var(--bt-gray);
-      border: 1px solid var(--bt-gray-alt); border-radius: var(--bt-radius); padding: 3px 8px; cursor: pointer; }
-    button:hover { color: var(--bt-white); }
-    button.bt-link { background: none; border: none; padding: 0; text-align: left; }
-    .bt-entry { display: flex; align-items: baseline; gap: 6px; padding: 4px 0; border-bottom: 1px solid var(--bt-gray); }
-    .bt-badge { font-size: 10px; padding: 1px 4px; border-radius: 2px; background: var(--bt-blue); color: var(--bt-white); }
+    .bt-entry {
+      display: flex; align-items: center; gap: 6px;
+      border-bottom: 1px solid rgba(76,76,125,0.4);
+    }
+    .bt-badge { font-size: 10px; padding: 1px 4px; background: var(--bt-blue); color: var(--bt-white); }
     .bt-badge.v2 { background: var(--bt-blue-alt); }
-    .bt-entry-title { flex: 1; }
+    .bt-entry-title {
+      position: relative; flex: 1 1 auto; z-index: 0; padding: 6px 7px;
+      border: 0; background: none; font-family: var(--bt-font-primary);
+      color: var(--bt-white); text-align: left; cursor: pointer; overflow: hidden;
+    }
+    .bt-entry-title::before {
+      content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0;
+      background: linear-gradient(to right, rgba(138,86,9,0.4), rgba(138,86,9,0));
+      transition: opacity 0.2s ease;
+    }
+    .bt-entry-title:hover::before, .bt-entry-title:focus-visible::before { opacity: 1; }
     .bt-entry-league { color: var(--bt-gray-alt); font-size: 11px; }
-    .bt-entry-time { color: var(--bt-gray-alt); font-size: 11px; }
+    .bt-entry-time { padding-right: 6px; color: var(--bt-gray-alt); font-size: 11px; }
   `;
 
   private deps: HistoryViewDeps | null = null;
   private entries: TradeLocationHistoryEntry[] = [];
+
+  constructor() {
+    super(BT_HISTORY_TAG);
+  }
 
   configure(deps: HistoryViewDeps): void {
     this.deps = deps;
@@ -47,7 +60,7 @@ export class BtHistoryView extends BtElement {
   async refresh(): Promise<void> {
     if (!this.deps) return;
     this.entries = await getHistory(this.deps.history);
-    if (this.isConnected) this.rerender();
+    if (this.isMounted) this.rerender();
   }
 
   protected render(): void {
@@ -62,7 +75,11 @@ export class BtHistoryView extends BtElement {
     const toolbar = document.createElement('div');
     toolbar.className = 'bt-history-toolbar';
     toolbar.append(
-      this.button(t('history.clear'), () => void this.handleClear()),
+      this.button(
+        t('history.clear'),
+        () => void this.handleClear(),
+        'bt-btn bt-btn--red',
+      ),
     );
     wrapper.append(toolbar);
 
@@ -86,7 +103,7 @@ export class BtHistoryView extends BtElement {
     const title = this.button(entry.title || t('history.untitled'), () =>
       this.deps?.openEntry(entry),
     );
-    title.className = 'bt-link bt-entry-title';
+    title.className = 'bt-entry-title';
     title.title = t('history.open');
 
     const league = el('span', 'bt-entry-league', entry.league);
@@ -106,9 +123,14 @@ export class BtHistoryView extends BtElement {
     await this.refresh();
   }
 
-  private button(label: string, onClick: () => void): HTMLButtonElement {
+  private button(
+    label: string,
+    onClick: () => void,
+    className = '',
+  ): HTMLButtonElement {
     const btn = document.createElement('button');
     btn.type = 'button';
+    if (className) btn.className = className;
     btn.textContent = label;
     btn.addEventListener('click', onClick);
     return btn;
@@ -123,8 +145,3 @@ function el(tag: string, className: string, text: string): HTMLElement {
 }
 
 export const BT_HISTORY_TAG = 'bt-history';
-
-export function defineHistoryView(): void {
-  if (!customElements.get(BT_HISTORY_TAG))
-    customElements.define(BT_HISTORY_TAG, BtHistoryView);
-}

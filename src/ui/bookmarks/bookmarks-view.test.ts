@@ -1,10 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {
-  defineBookmarksView,
-  BT_BOOKMARKS_TAG,
-  type BookmarksView,
-  type BookmarksViewDeps,
-} from './bookmarks-view';
+import {BookmarksView, type BookmarksViewDeps} from './bookmarks-view';
 import {InMemoryBookmarksRepository} from '../../application/bookmarks/in-memory-bookmarks-repository';
 import type {BookmarksDeps} from '../../application/bookmarks/deps';
 import type {BookmarkFolder} from '../../domain/bookmarks/bookmark-folder';
@@ -60,14 +55,13 @@ function makeDeps(seed?: {
     defaultVersion: () => '1',
   };
 
-  defineBookmarksView();
-  const view = document.createElement(BT_BOOKMARKS_TAG) as BookmarksView;
-  document.body.append(view);
+  const view = new BookmarksView();
+  document.body.append(view.mount());
   view.configure(deps);
   return {view, repo, opened};
 }
 
-const shadow = (view: BookmarksView) => view.shadowRoot!;
+const shadow = (view: BookmarksView) => view.host.shadowRoot!;
 const submitForm = (form: HTMLFormElement, value: string): void => {
   form.querySelector('input')!.value = value;
   form.dispatchEvent(new Event('submit', {cancelable: true, bubbles: true}));

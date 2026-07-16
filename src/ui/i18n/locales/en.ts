@@ -19,6 +19,8 @@ export const en = {
   'panel.tabs.settings': 'Settings',
 
   'bookmarks.new-folder': 'New folder',
+  'bookmarks.collapse-all': 'Collapse all',
+  'bookmarks.folder-menu': 'Folder actions',
   'bookmarks.folder-name': 'Folder name',
   'bookmarks.trade-title': 'Search title',
   'bookmarks.save': 'Save',

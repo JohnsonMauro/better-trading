@@ -67,6 +67,13 @@ async function writeStaticAssets(target, outdir) {
   for (const file of await readdir(iconsSrc)) {
     if (file.endsWith('.png')) await copyFile(join(iconsSrc, file), join(iconsDest, file));
   }
+
+  // Brand logo shown in the panel header (referenced via runtime.getURL and
+  // declared web-accessible in the manifest).
+  await copyFile(
+    join(ROOT, 'public/assets/images/logo.png'),
+    join(outdir, 'images/logo.png'),
+  );
 }
 
 async function checkBudgets(target, outdir) {

@@ -20,6 +20,8 @@ export const ja: Record<MessageKey, string> = {
   'panel.tabs.settings': '設定',
 
   'bookmarks.new-folder': '新しいフォルダ',
+  'bookmarks.collapse-all': 'すべて折りたたむ',
+  'bookmarks.folder-menu': 'フォルダ操作',
   'bookmarks.folder-name': 'フォルダ名',
   'bookmarks.trade-title': '検索タイトル',
   'bookmarks.save': '保存',

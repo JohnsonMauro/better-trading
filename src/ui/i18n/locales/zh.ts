@@ -20,6 +20,8 @@ export const zh: Record<MessageKey, string> = {
   'panel.tabs.settings': '设置',
 
   'bookmarks.new-folder': '新建文件夹',
+  'bookmarks.collapse-all': '全部折叠',
+  'bookmarks.folder-menu': '文件夹操作',
   'bookmarks.folder-name': '文件夹名称',
   'bookmarks.trade-title': '搜索标题',
   'bookmarks.save': '保存',

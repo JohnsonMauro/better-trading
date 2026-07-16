@@ -20,6 +20,8 @@ export const ru: Record<MessageKey, string> = {
   'panel.tabs.settings': 'Настройки',
 
   'bookmarks.new-folder': 'Новая папка',
+  'bookmarks.collapse-all': 'Свернуть все',
+  'bookmarks.folder-menu': 'Действия с папкой',
   'bookmarks.folder-name': 'Название папки',
   'bookmarks.trade-title': 'Название поиска',
   'bookmarks.save': 'Сохранить',

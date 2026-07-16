@@ -87,32 +87,44 @@
   flex: 1 1 auto;
 }
 
-/* Our own chrome buttons + alert boxes (not cloned site markup). */
+/* Our own chrome buttons + alert boxes (not cloned site markup). Matches the
+ * legacy button/alert system (blue / gold buttons, yellow warning). */
 .bt-pinned-button {
-  padding: 4px 10px;
-  border: 1px solid #7a7a7a;
-  border-radius: 3px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #4c4c7d;
   background-color: #0f304d;
-  color: #fff8e1;
-  font: inherit;
+  color: #fff;
+  font-family: 'FontinSmallcaps', serif;
+  font-size: 13px;
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 
 .bt-pinned-button:hover {
-  color: #fff;
+  background-color: #123b5f;
 }
 
 .bt-pinned-clear {
   width: 100%;
   margin-top: 5px;
-  background-color: #8a5609;
+  border-color: #8a5609;
+  background-color: #5a3806;
+}
+
+.bt-pinned-clear:hover {
+  background-color: #6f4508;
 }
 
 .bt-pinned-alert {
-  padding: 8px 10px;
-  border: 1px solid #666521;
-  border-radius: 3px;
-  background-color: rgba(102, 101, 33, 0.15);
-  color: #cfcf8a;
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid #7a7921;
+  background-color: #666521;
+  color: #fff;
   font-size: 12px;
 }

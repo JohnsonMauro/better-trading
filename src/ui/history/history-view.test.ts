@@ -1,10 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {
-  defineHistoryView,
-  BT_HISTORY_TAG,
-  type BtHistoryView,
-  type HistoryViewDeps,
-} from './history-view';
+import {BtHistoryView, type HistoryViewDeps} from './history-view';
 import type {HistoryDeps} from '../../application/history/history-use-cases';
 import type {TradeHistoryRepository} from '../../domain/trade-location/trade-history-repository';
 import type {TradeLocationHistoryEntry} from '../../domain/trade-location/trade-location-history';
@@ -50,14 +45,13 @@ function makeDeps(seed: TradeLocationHistoryEntry[]): {
 }
 
 function mount(deps: HistoryViewDeps): BtHistoryView {
-  defineHistoryView();
-  const view = document.createElement(BT_HISTORY_TAG) as BtHistoryView;
-  document.body.append(view);
+  const view = new BtHistoryView();
+  document.body.append(view.mount());
   view.configure(deps);
   return view;
 }
 
-const shadow = (view: BtHistoryView) => view.shadowRoot!;
+const shadow = (view: BtHistoryView) => view.host.shadowRoot!;
 
 afterEach(() => {
   document.body.innerHTML = '';

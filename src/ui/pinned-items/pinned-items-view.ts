@@ -18,10 +18,20 @@ const GLOW_DELAY_MS = 250;
 const GLOW_DURATION_MS = 2000;
 const GLOW_CLASS = 'bt-pinned-glow';
 
-export class BtPinnedItemsView extends HTMLElement {
+// Registry-free controller (content scripts have no `customElements`): owns a
+// light-DOM host element and re-displays cloned trade markup inside it. Unlike
+// the shadow-DOM views it does NOT extend BtElement — it must stay in the light
+// DOM so the trade site's document-level CSS styles the cloned items.
+export class BtPinnedItemsView {
+  readonly host: HTMLElement;
   private store: PinnedItemsStore | null = null;
   private unsubscribe: (() => void) | null = null;
   private readonly onLocaleChange = (): void => this.render();
+
+  constructor() {
+    this.host = document.createElement(BT_PINNED_ITEMS_TAG);
+    document.addEventListener(LOCALE_CHANGE_EVENT, this.onLocaleChange);
+  }
 
   configure(store: PinnedItemsStore): void {
     this.store = store;
@@ -30,19 +40,16 @@ export class BtPinnedItemsView extends HTMLElement {
     this.render();
   }
 
-  connectedCallback(): void {
-    document.addEventListener(LOCALE_CHANGE_EVENT, this.onLocaleChange);
-    this.render();
-  }
-
-  disconnectedCallback(): void {
+  // Detaches the locale listener and store subscription. Call when the host is
+  // permanently removed.
+  destroy(): void {
     document.removeEventListener(LOCALE_CHANGE_EVENT, this.onLocaleChange);
     this.unsubscribe?.();
     this.unsubscribe = null;
   }
 
   private render(): void {
-    this.replaceChildren();
+    this.host.replaceChildren();
     if (!this.store) return;
 
     const root = document.createElement('div');
@@ -57,7 +64,7 @@ export class BtPinnedItemsView extends HTMLElement {
     }
 
     root.append(alertBox(t('pinned-items.warning')));
-    this.append(root);
+    this.host.append(root);
   }
 
   private renderItem(item: PinnedItem): HTMLElement {
@@ -136,8 +143,3 @@ function alertBox(message: string): HTMLElement {
 }
 
 export const BT_PINNED_ITEMS_TAG = 'bt-pinned-items';
-
-export function definePinnedItemsView(): void {
-  if (!customElements.get(BT_PINNED_ITEMS_TAG))
-    customElements.define(BT_PINNED_ITEMS_TAG, BtPinnedItemsView);
-}

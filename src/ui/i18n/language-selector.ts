@@ -47,16 +47,20 @@ export class BtLanguageSelector extends BtElement {
   private deps: LanguageSelectorDeps | null = null;
   private open = false;
   private readonly onDocumentPointer = (event: Event): void => {
-    if (this.open && !event.composedPath().includes(this)) this.close();
+    if (this.open && !event.composedPath().includes(this.host)) this.close();
   };
+
+  constructor() {
+    super(BT_LANGUAGE_SELECTOR_TAG);
+  }
 
   configure(deps: LanguageSelectorDeps): void {
     this.deps = deps;
-    if (this.isConnected) this.rerender();
+    if (this.isMounted) this.rerender();
   }
 
-  override disconnectedCallback(): void {
-    super.disconnectedCallback();
+  override destroy(): void {
+    super.destroy();
     document.removeEventListener('pointerdown', this.onDocumentPointer, true);
   }
 
@@ -237,8 +241,3 @@ function check(checked: boolean): HTMLSpanElement {
 }
 
 export const BT_LANGUAGE_SELECTOR_TAG = 'bt-language-selector';
-
-export function defineLanguageSelector(): void {
-  if (!customElements.get(BT_LANGUAGE_SELECTOR_TAG))
-    customElements.define(BT_LANGUAGE_SELECTOR_TAG, BtLanguageSelector);
-}

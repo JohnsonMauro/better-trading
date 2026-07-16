@@ -1,10 +1,5 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {
-  defineChangelogBanner,
-  BT_CHANGELOG_TAG,
-  type BtChangelogBanner,
-  type ChangelogBannerDeps,
-} from './changelog-banner';
+import {BtChangelogBanner, type ChangelogBannerDeps} from './changelog-banner';
 import type {Changelog} from './types';
 
 const changelog: Changelog = {
@@ -37,14 +32,13 @@ function makeDeps(dismissed = false): {
 }
 
 async function mount(deps: ChangelogBannerDeps): Promise<BtChangelogBanner> {
-  defineChangelogBanner();
-  const banner = document.createElement(BT_CHANGELOG_TAG) as BtChangelogBanner;
-  document.body.append(banner);
+  const banner = new BtChangelogBanner();
+  document.body.append(banner.mount());
   await banner.configure(deps);
   return banner;
 }
 
-const shadow = (banner: BtChangelogBanner) => banner.shadowRoot!;
+const shadow = (banner: BtChangelogBanner) => banner.host.shadowRoot!;
 
 afterEach(() => {
   document.body.innerHTML = '';

@@ -18,6 +18,8 @@ export const es: Record<MessageKey, string> = {
   'panel.tabs.settings': 'Ajustes',
 
   'bookmarks.new-folder': 'Nueva carpeta',
+  'bookmarks.collapse-all': 'Contraer todo',
+  'bookmarks.folder-menu': 'Acciones de la carpeta',
   'bookmarks.folder-name': 'Nombre de la carpeta',
   'bookmarks.trade-title': 'Título de la búsqueda',
   'bookmarks.save': 'Guardar',

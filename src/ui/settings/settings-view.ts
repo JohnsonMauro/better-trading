@@ -47,6 +47,10 @@ export class BtSettingsView extends BtElement {
   private deps: SettingsViewDeps | null = null;
   private disabled: readonly EnhancerSlug[] = [];
 
+  constructor() {
+    super(BT_SETTINGS_TAG);
+  }
+
   configure(deps: SettingsViewDeps): void {
     this.deps = deps;
     void this.refresh();
@@ -55,7 +59,7 @@ export class BtSettingsView extends BtElement {
   async refresh(): Promise<void> {
     if (!this.deps) return;
     this.disabled = await getDisabledEnhancers(this.deps.settings);
-    if (this.isConnected) this.rerender();
+    if (this.isMounted) this.rerender();
   }
 
   protected render(): void {
@@ -103,8 +107,3 @@ export class BtSettingsView extends BtElement {
 }
 
 export const BT_SETTINGS_TAG = 'bt-settings';
-
-export function defineSettingsView(): void {
-  if (!customElements.get(BT_SETTINGS_TAG))
-    customElements.define(BT_SETTINGS_TAG, BtSettingsView);
-}

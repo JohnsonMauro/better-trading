@@ -1,9 +1,5 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {
-  type BtSettingsView,
-  BT_SETTINGS_TAG,
-  defineSettingsView,
-} from './settings-view';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import {BtSettingsView} from './settings-view';
 import type {
   EnhancerSettingsRepository,
   EnhancerSlug,
@@ -35,16 +31,12 @@ async function mountView(
   repository: EnhancerSettingsRepository,
   onChange = vi.fn(),
 ): Promise<BtSettingsView> {
-  const view = document.createElement(BT_SETTINGS_TAG) as BtSettingsView;
-  document.body.append(view);
+  const view = new BtSettingsView();
+  document.body.append(view.mount());
   view.configure({settings: {repository}, onChange});
   await flush();
   return view;
 }
-
-beforeEach(() => {
-  defineSettingsView();
-});
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -56,7 +48,7 @@ describe('BtSettingsView', () => {
       new InMemoryEnhancerSettings(['maximum-sockets']),
     );
 
-    const boxes = view.shadowRoot!.querySelectorAll<HTMLInputElement>(
+    const boxes = view.host.shadowRoot!.querySelectorAll<HTMLInputElement>(
       'input[type="checkbox"]',
     );
     expect(boxes).toHaveLength(4);
@@ -70,7 +62,7 @@ describe('BtSettingsView', () => {
     const onChange = vi.fn();
     const view = await mountView(repository, onChange);
 
-    const first = view.shadowRoot!.querySelector<HTMLInputElement>(
+    const first = view.host.shadowRoot!.querySelector<HTMLInputElement>(
       'input[type="checkbox"]',
     )!;
     first.checked = false;
@@ -87,7 +79,7 @@ describe('BtSettingsView', () => {
     const view = await mountView(repository, onChange);
 
     const last = [
-      ...view.shadowRoot!.querySelectorAll<HTMLInputElement>(
+      ...view.host.shadowRoot!.querySelectorAll<HTMLInputElement>(
         'input[type="checkbox"]',
       ),
     ].at(-1)!;

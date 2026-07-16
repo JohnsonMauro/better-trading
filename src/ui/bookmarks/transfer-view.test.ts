@@ -1,9 +1,5 @@
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {
-  type BtTransferView,
-  BT_TRANSFER_TAG,
-  defineTransferView,
-} from './transfer-view';
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import {BtTransferView} from './transfer-view';
 import {InMemoryBookmarksRepository} from '../../application/bookmarks/in-memory-bookmarks-repository';
 import type {BookmarksDeps} from '../../application/bookmarks/deps';
 import {serializeFolder} from '../../domain/bookmarks/folder-transfer';
@@ -27,15 +23,11 @@ function flush(): Promise<void> {
 }
 
 function mount(deps: BookmarksDeps, onChange = vi.fn()): BtTransferView {
-  const view = document.createElement(BT_TRANSFER_TAG) as BtTransferView;
+  const view = new BtTransferView();
   view.configure({bookmarks: deps, onChange});
-  document.body.append(view);
+  document.body.append(view.mount());
   return view;
 }
-
-beforeEach(() => {
-  defineTransferView();
-});
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -45,39 +37,41 @@ describe('BtTransferView', () => {
   it('opens the import form and previews a valid folder code', () => {
     const view = mount(makeDeps(new InMemoryBookmarksRepository()));
 
-    view
+    view.host
       .shadowRoot!.querySelector<HTMLButtonElement>(
         '.bt-transfer-actions button',
       )!
       .click();
 
-    const textarea = view.shadowRoot!.querySelector('textarea')!;
+    const textarea = view.host.shadowRoot!.querySelector('textarea')!;
     textarea.value = folderCode;
     textarea.dispatchEvent(new Event('input'));
 
     expect(
-      view.shadowRoot!.querySelector('.bt-transfer-preview')?.textContent,
+      view.host.shadowRoot!.querySelector('.bt-transfer-preview')?.textContent,
     ).toContain('Shared Folder');
-    expect(view.shadowRoot!.querySelector('.bt-transfer-invalid')).toBeNull();
+    expect(
+      view.host.shadowRoot!.querySelector('.bt-transfer-invalid'),
+    ).toBeNull();
   });
 
   it('flags an invalid import code', () => {
     const view = mount(makeDeps(new InMemoryBookmarksRepository()));
-    view
+    view.host
       .shadowRoot!.querySelector<HTMLButtonElement>(
         '.bt-transfer-actions button',
       )!
       .click();
 
-    const textarea = view.shadowRoot!.querySelector('textarea')!;
+    const textarea = view.host.shadowRoot!.querySelector('textarea')!;
     textarea.value = 'garbage';
     textarea.dispatchEvent(new Event('input'));
 
     expect(
-      view.shadowRoot!.querySelector('.bt-transfer-invalid'),
+      view.host.shadowRoot!.querySelector('.bt-transfer-invalid'),
     ).not.toBeNull();
     expect(
-      view.shadowRoot!.querySelector<HTMLButtonElement>(
+      view.host.shadowRoot!.querySelector<HTMLButtonElement>(
         'button[type="submit"]',
       )!.disabled,
     ).toBe(true);
@@ -88,16 +82,16 @@ describe('BtTransferView', () => {
     const onChange = vi.fn();
     const view = mount(makeDeps(repo), onChange);
 
-    view
+    view.host
       .shadowRoot!.querySelector<HTMLButtonElement>(
         '.bt-transfer-actions button',
       )!
       .click();
-    const textarea = view.shadowRoot!.querySelector('textarea')!;
+    const textarea = view.host.shadowRoot!.querySelector('textarea')!;
     textarea.value = folderCode;
     textarea.dispatchEvent(new Event('input'));
 
-    view
+    view.host
       .shadowRoot!.querySelector('form')!
       .dispatchEvent(new Event('submit', {cancelable: true}));
     await flush();
@@ -106,7 +100,7 @@ describe('BtTransferView', () => {
     expect(folders.map((f) => f.title)).toEqual(['Shared Folder']);
     expect(onChange).toHaveBeenCalledTimes(1);
     // Form closes after a successful import.
-    expect(view.shadowRoot!.querySelector('textarea')).toBeNull();
+    expect(view.host.shadowRoot!.querySelector('textarea')).toBeNull();
   });
 
   it('restores a backup blob and shows a success status', async () => {
@@ -119,7 +113,7 @@ describe('BtTransferView', () => {
 
     expect((await repo.findAllFolders()).length).toBe(1);
     expect(onChange).toHaveBeenCalled();
-    const status = view.shadowRoot!.querySelector('.bt-transfer-status');
+    const status = view.host.shadowRoot!.querySelector('.bt-transfer-status');
     expect(status?.getAttribute('data-kind')).toBe('success');
   });
 
@@ -129,7 +123,7 @@ describe('BtTransferView', () => {
 
     await view.restoreFromText('totally invalid');
 
-    const status = view.shadowRoot!.querySelector('.bt-transfer-status');
+    const status = view.host.shadowRoot!.querySelector('.bt-transfer-status');
     expect(status?.getAttribute('data-kind')).toBe('error');
     expect((await repo.findAllFolders()).length).toBe(0);
   });

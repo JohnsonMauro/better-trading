@@ -1,9 +1,5 @@
-import {afterEach, beforeEach, describe, expect, it} from 'vitest';
-import {
-  type BtPinnedItemsView,
-  BT_PINNED_ITEMS_TAG,
-  definePinnedItemsView,
-} from './pinned-items-view';
+import {afterEach, describe, expect, it} from 'vitest';
+import {BtPinnedItemsView} from './pinned-items-view';
 import {PinnedItemsStore} from '../item-results/pinned-items-store';
 import hundredChaos from '../../infrastructure/trade-site/__fixtures__/hundred-chaos';
 
@@ -18,15 +14,11 @@ function addRow(id: string): HTMLElement {
 }
 
 function mountView(store: PinnedItemsStore): BtPinnedItemsView {
-  const view = document.createElement(BT_PINNED_ITEMS_TAG) as BtPinnedItemsView;
-  document.body.append(view);
+  const view = new BtPinnedItemsView();
+  document.body.append(view.host);
   view.configure(store);
   return view;
 }
-
-beforeEach(() => {
-  definePinnedItemsView();
-});
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -37,10 +29,10 @@ describe('BtPinnedItemsView', () => {
     const view = mountView(new PinnedItemsStore());
 
     // Empty note + the always-on warning, no item cards, no clear button.
-    const alerts = view.querySelectorAll('.bt-pinned-alert');
+    const alerts = view.host.querySelectorAll('.bt-pinned-alert');
     expect(alerts).toHaveLength(2);
-    expect(view.querySelector('.bt-pinned-item')).toBeNull();
-    expect(view.querySelector('.bt-pinned-clear')).toBeNull();
+    expect(view.host.querySelector('.bt-pinned-item')).toBeNull();
+    expect(view.host.querySelector('.bt-pinned-clear')).toBeNull();
   });
 
   it('renders a card per pinned item and re-renders on store change', () => {
@@ -50,11 +42,11 @@ describe('BtPinnedItemsView', () => {
 
     store.toggle(row);
 
-    expect(view.querySelectorAll('.bt-pinned-item')).toHaveLength(1);
+    expect(view.host.querySelectorAll('.bt-pinned-item')).toHaveLength(1);
     expect(
-      view.querySelector('.bt-pinned-item .itemName')?.textContent,
+      view.host.querySelector('.bt-pinned-item .itemName')?.textContent,
     ).toContain('The Taming');
-    expect(view.querySelector('.bt-pinned-clear')).not.toBeNull();
+    expect(view.host.querySelector('.bt-pinned-clear')).not.toBeNull();
   });
 
   it('unpins via the item action button', () => {
@@ -64,12 +56,12 @@ describe('BtPinnedItemsView', () => {
     store.toggle(row);
 
     const unpin = [
-      ...view.querySelectorAll<HTMLButtonElement>('.bt-pinned-button'),
+      ...view.host.querySelectorAll<HTMLButtonElement>('.bt-pinned-button'),
     ].find((b) => b.textContent === 'Unpin')!;
     unpin.click();
 
     expect(store.isEmpty).toBe(true);
-    expect(view.querySelector('.bt-pinned-item')).toBeNull();
+    expect(view.host.querySelector('.bt-pinned-item')).toBeNull();
   });
 
   it('clears all via the clear button', () => {
@@ -78,19 +70,19 @@ describe('BtPinnedItemsView', () => {
     store.toggle(addRow('a'));
     store.toggle(addRow('b'));
 
-    view.querySelector<HTMLButtonElement>('.bt-pinned-clear')!.click();
+    view.host.querySelector<HTMLButtonElement>('.bt-pinned-clear')!.click();
 
     expect(store.isEmpty).toBe(true);
-    expect(view.querySelectorAll('.bt-pinned-item')).toHaveLength(0);
+    expect(view.host.querySelectorAll('.bt-pinned-item')).toHaveLength(0);
   });
 
   it('unsubscribes from the store on disconnect', () => {
     const store = new PinnedItemsStore();
     const view = mountView(store);
-    view.remove();
+    view.destroy();
 
     // No throw and no re-render side effects when the store changes afterwards.
     expect(() => store.toggle(addRow('a'))).not.toThrow();
-    expect(view.querySelector('.bt-pinned-item')).toBeNull();
+    expect(view.host.querySelector('.bt-pinned-item')).toBeNull();
   });
 });

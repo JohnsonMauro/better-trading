@@ -1,28 +1,21 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {
-  type BtLanguageSelector,
-  BT_LANGUAGE_SELECTOR_TAG,
-  defineLanguageSelector,
-} from './language-selector';
+import {BtLanguageSelector} from './language-selector';
 import {applyLocale} from './locale-controller';
 
 function mount(onSelect = vi.fn()): BtLanguageSelector {
-  const el = document.createElement(
-    BT_LANGUAGE_SELECTOR_TAG,
-  ) as BtLanguageSelector;
+  const el = new BtLanguageSelector();
   el.configure({onSelect});
-  document.body.append(el);
+  document.body.append(el.mount());
   return el;
 }
 
 const trigger = (el: BtLanguageSelector): HTMLButtonElement =>
-  el.shadowRoot!.querySelector('.bt-lang-trigger')!;
+  el.host.shadowRoot!.querySelector('.bt-lang-trigger')!;
 const options = (el: BtLanguageSelector): HTMLButtonElement[] => [
-  ...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.bt-lang-option'),
+  ...el.host.shadowRoot!.querySelectorAll<HTMLButtonElement>('.bt-lang-option'),
 ];
 
 beforeEach(() => {
-  defineLanguageSelector();
   applyLocale('en');
 });
 
@@ -36,7 +29,7 @@ describe('BtLanguageSelector', () => {
     const el = mount();
     expect(trigger(el).textContent).toContain('English');
     expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
-    expect(el.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
+    expect(el.host.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
   });
 
   it('opens a menu of menuitemradio options with the current one checked', () => {
@@ -79,7 +72,7 @@ describe('BtLanguageSelector', () => {
       .click();
 
     expect(onSelect).toHaveBeenCalledWith('ja');
-    expect(el.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
+    expect(el.host.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
     expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
   });
 
@@ -89,7 +82,7 @@ describe('BtLanguageSelector', () => {
     options(el)[0]!.dispatchEvent(
       new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}),
     );
-    expect(el.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
+    expect(el.host.shadowRoot!.querySelector('[role="menu"]')).toBeNull();
   });
 
   it('reflects an externally applied locale on the trigger', async () => {

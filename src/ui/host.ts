@@ -3,12 +3,7 @@
 // `bt-body` class the layout CSS keys off, and starts collapsed so the panel
 // never covers the site until the user opens it.
 
-import {
-  defineBtPanel,
-  BT_PANEL_TAG,
-  type BtPanel,
-  type PanelView,
-} from './components/bt-panel';
+import {BtPanel, type PanelView} from './components/bt-panel';
 import {t} from './i18n/t';
 import {LOCALE_CHANGE_EVENT, getCurrentLocale} from './i18n/locale-controller';
 import {localeInfo} from './i18n/locales';
@@ -34,6 +29,8 @@ export interface MountOptions {
   // body through a matching <slot name> (see slot-based PanelViews). Used for
   // content that must keep the trade site's document-level CSS.
   readonly slotted?: readonly HTMLElement[];
+  // Absolute URL of the brand logo (runtime.getURL), shown in the panel header.
+  readonly logoUrl?: string;
 }
 
 export function mountUi(
@@ -41,7 +38,6 @@ export function mountUi(
   options: MountOptions = {},
 ): MountedUi {
   const doc = options.doc ?? document;
-  defineBtPanel();
 
   doc.body.classList.add(BODY_CLASS);
 
@@ -54,10 +50,12 @@ export function mountUi(
   // font/hyphenation) without touching the host page's <html lang>.
   container.lang = localeInfo(getCurrentLocale()).lang;
 
-  const panel = doc.createElement(BT_PANEL_TAG) as BtPanel;
-  for (const child of options.slotted ?? []) panel.append(child);
+  const panel = new BtPanel();
+  if (options.logoUrl) panel.logoUrl = options.logoUrl;
+  // Light-DOM children projected into the panel's shadow slots.
+  for (const child of options.slotted ?? []) panel.host.append(child);
   if (options.banner) container.append(options.banner);
-  container.append(panel);
+  container.append(panel.host);
 
   const toggle = doc.createElement('button');
   toggle.id = TOGGLE_ID;
@@ -73,6 +71,7 @@ export function mountUi(
 
   doc.body.append(container, toggle);
   panel.setViews(views);
+  panel.mount();
 
   const api: MountedUi = {
     panel,
@@ -86,6 +85,9 @@ export function mountUi(
       doc.body.classList.toggle(COLLAPSED_CLASS);
     },
   };
+
+  // The panel's header collapse button closes the panel (legacy parity).
+  panel.collapse = () => api.setCollapsed(true);
 
   toggle.addEventListener('click', () => api.toggle());
   api.setCollapsed(options.startCollapsed ?? true);

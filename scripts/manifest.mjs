@@ -29,7 +29,7 @@ export function buildManifest(target, pkg, {hasContentCss = false} = {}) {
     host_permissions: ['*://poe.ninja/*'],
     web_accessible_resources: [
       {
-        resources: ['images/bookmark-folder/*.png'],
+        resources: ['images/bookmark-folder/*.png', 'images/logo.png'],
         matches: WEB_ACCESSIBLE_MATCHES,
       },
     ],

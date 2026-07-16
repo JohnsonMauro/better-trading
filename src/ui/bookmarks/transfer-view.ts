@@ -26,22 +26,24 @@ export class BtTransferView extends BtElement {
   static override styles = `
     :host { display: block; margin-top: var(--bt-space-y); border-top: 1px solid var(--bt-gray); padding-top: var(--bt-space-y); }
     .bt-transfer-title { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--bt-gray-alt); }
-    .bt-transfer-actions { display: flex; flex-wrap: wrap; gap: 4px; }
-    button, .bt-file {
-      font: inherit; color: var(--bt-beige); background: var(--bt-gray);
-      border: 1px solid var(--bt-gray-alt); border-radius: var(--bt-radius);
-      padding: 3px 8px; cursor: pointer;
+    .bt-transfer-actions { display: flex; flex-wrap: wrap; gap: 5px; }
+    /* File-restore control is a <label> wrapping a hidden input; style it like a
+       gold button to match the others. */
+    .bt-file {
+      display: inline-flex; justify-content: center; align-items: center;
+      height: 32px; padding: 0 10px; border: 1px solid var(--bt-gold-alt);
+      background-color: var(--bt-gold); color: var(--bt-white);
+      font-family: var(--bt-font-primary); font-size: 13px; cursor: pointer;
+      transition: background-color 0.2s ease;
     }
-    button:hover, .bt-file:hover { color: var(--bt-white); }
+    .bt-file:hover { background-color: #6f4508; }
     .bt-file input { display: none; }
-    .bt-transfer-form { margin-top: 4px; display: flex; flex-direction: column; gap: 4px; }
+    .bt-transfer-form { margin-top: 5px; display: flex; flex-direction: column; gap: 5px; }
     textarea { font: inherit; width: 100%; min-height: 48px; resize: vertical;
-      color: var(--bt-white); background: var(--bt-black); border: 1px solid var(--bt-gray-alt); border-radius: var(--bt-radius); padding: 4px 6px; }
+      color: var(--bt-white); background: var(--bt-black); border: 1px solid var(--bt-gray-alt); padding: 4px 6px; }
     .bt-transfer-preview { color: var(--bt-green-alt); font-size: 12px; }
     .bt-transfer-invalid { color: var(--bt-red-alt); font-size: 12px; }
-    .bt-transfer-status { margin-top: 4px; font-size: 12px; }
-    .bt-transfer-status[data-kind='error'] { color: var(--bt-red-alt); }
-    .bt-transfer-status[data-kind='success'] { color: var(--bt-green-alt); }
+    .bt-transfer-status { margin-top: 5px; }
   `;
 
   private deps: TransferViewDeps | null = null;
@@ -51,9 +53,13 @@ export class BtTransferView extends BtElement {
   private invalid = false;
   private status: {kind: 'success' | 'error'; text: string} | null = null;
 
+  constructor() {
+    super(BT_TRANSFER_TAG);
+  }
+
   configure(deps: TransferViewDeps): void {
     this.deps = deps;
-    if (this.isConnected) this.rerender();
+    if (this.isMounted) this.rerender();
   }
 
   protected render(): void {
@@ -74,12 +80,20 @@ export class BtTransferView extends BtElement {
     actions.className = 'bt-transfer-actions';
 
     actions.append(
-      button(t('bookmarks.import-folder'), () => {
-        this.importOpen = !this.importOpen;
-        this.status = null;
-        this.rerender();
-      }),
-      button(t('bookmarks.backup.save-file'), () => void this.handleSaveFile()),
+      button(
+        t('bookmarks.import-folder'),
+        () => {
+          this.importOpen = !this.importOpen;
+          this.status = null;
+          this.rerender();
+        },
+        'bt-btn bt-btn--gold',
+      ),
+      button(
+        t('bookmarks.backup.save-file'),
+        () => void this.handleSaveFile(),
+        'bt-btn bt-btn--gold',
+      ),
       this.renderRestoreControl(),
     );
     return actions;
@@ -143,7 +157,13 @@ export class BtTransferView extends BtElement {
 
   private renderStatus(): HTMLElement {
     const status = this.status!;
-    const node = el('div', 'bt-transfer-status', status.text);
+    const variant =
+      status.kind === 'success' ? 'bt-alert--success' : 'bt-alert--alert';
+    const node = el(
+      'div',
+      `bt-transfer-status bt-alert ${variant}`,
+      status.text,
+    );
     node.dataset.kind = status.kind;
     node.setAttribute('role', 'status');
     return node;
@@ -205,9 +225,14 @@ function el(tag: string, className: string, text: string): HTMLElement {
   return node;
 }
 
-function button(label: string, onClick: () => void): HTMLButtonElement {
+function button(
+  label: string,
+  onClick: () => void,
+  className = '',
+): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'button';
+  if (className) btn.className = className;
   btn.textContent = label;
   btn.addEventListener('click', onClick);
   return btn;
@@ -216,6 +241,7 @@ function button(label: string, onClick: () => void): HTMLButtonElement {
 function submit(label: string): HTMLButtonElement {
   const btn = document.createElement('button');
   btn.type = 'submit';
+  btn.className = 'bt-btn bt-btn--gold';
   btn.textContent = label;
   return btn;
 }
@@ -233,8 +259,3 @@ function downloadTextFile(filename: string, text: string): void {
 }
 
 export const BT_TRANSFER_TAG = 'bt-transfer';
-
-export function defineTransferView(): void {
-  if (!customElements.get(BT_TRANSFER_TAG))
-    customElements.define(BT_TRANSFER_TAG, BtTransferView);
-}
